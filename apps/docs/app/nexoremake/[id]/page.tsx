@@ -13,19 +13,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `Nexore Make - ${label}`,
     description:
-      'Inspect this UI component built with Nexore Make. View the live interactive preview and export React, Vue, or HTML code.',
+      'Inspect this UI component built with Nexore Make. View the live preview and export React, Vue, or HTML/CSS code.',
     openGraph: {
-      title: `Nexore Make - ${label}`,
+      title: `Nexore Make - ${label} | NexoreUI`,
       description:
-        'Inspect this UI component built with Nexore Make. View the live preview and export React, Vue, or HTML code.',
+        'Inspect this UI component built with Nexore Make. View the live preview and export React, Vue, or HTML/CSS code.',
       url: `https://www.nexoreui.com/nexoremake/${id}`,
       siteName: 'NexoreUI',
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: `Nexore Make - ${label}`,
-      description: 'Inspect this UI component built with Nexore Make.',
+      title: `Nexore Make - ${label} | NexoreUI`,
+      description: 'Inspect this UI component built with Nexore Make and export React, Vue, or HTML/CSS code.',
     },
   };
 }

@@ -3,17 +3,24 @@ import { Metadata } from "next";
 import NexoreMakeClient from "./NexoreMakeClient";
 
 export const metadata: Metadata = {
-  title: "Nexore Make - Visual UI Component Builder",
-  description: "Create, customize, and export custom UI components visually with AI assistance. Export to React, HTML/CSS, and Vue.",
-  keywords: ["visual component builder", "react ui builder", "tailwind css builder", "framer motion builder", "ai ui generator"],
+  title: "Nexore Make - Visual Component Builder",
+  description: "Build and customize UI components on a live visual canvas, then export clean React, Vue, or HTML/CSS code.",
+  keywords: ["visual component builder", "react ui builder", "tailwind css builder", "framer motion builder", "ui code exporter"],
   alternates: {
     canonical: "/nexoremake",
   },
   openGraph: {
-    title: "Nexore Make - Visual UI Component Builder",
-    description: "Create, customize, and export custom UI components visually with AI assistance.",
+    type: "website",
+    siteName: "NexoreUI",
+    title: "Nexore Make - Visual Component Builder | NexoreUI",
+    description: "Build and customize UI components on a live visual canvas, then export clean React, Vue, or HTML/CSS code.",
     url: "https://www.nexoreui.com/nexoremake",
-  }
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Nexore Make - Visual Component Builder | NexoreUI",
+    description: "Build and customize UI components visually and export React, Vue, or HTML/CSS code.",
+  },
 };
 
 export default function NexoreMakePage() {
