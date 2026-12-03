@@ -3,8 +3,8 @@ import { Metadata } from "next";
 import { PricingPageClient } from "./PricingPageClient";
 
 export const metadata: Metadata = {
-  title: "Pricing & Lifetime Pro License | NexoreUI",
-  description: "One-time $39 launch payment (regular $79) for lifetime access to 30+ production Next.js templates, workspace & team management, unlimited Nexore Make exports, 2 developer team invites, and permanent updates.",
+  title: "Pricing",
+  description: "One-time $39 launch license ($79 regular) for lifetime access to 40+ Next.js templates, full source code, CLI scaffolding, unlimited Nexore Make exports, and 2 team seats.",
   keywords: [
     "nexoreui pricing",
     "react templates lifetime",
@@ -17,10 +17,16 @@ export const metadata: Metadata = {
     canonical: "/pricing"
   },
   openGraph: {
-    title: "NexoreUI Pro Lifetime Access: $39 (Launch Special, Reg. $79)",
-    description: "30+ production Next.js templates, full source code, team & workspace management, unlimited visual canvas exports, and 2 permanent developer team invites.",
-    url: "/pricing",
+    title: "Pricing | NexoreUI",
+    description: "One-time $39 launch license for 40+ full-source Next.js templates, CLI scaffolding, unlimited Nexore Make exports, and 2 developer team seats.",
+    url: "https://www.nexoreui.com/pricing",
+    siteName: "NexoreUI",
     type: "website"
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pricing | NexoreUI",
+    description: "One-time $39 launch license for 40+ full-source Next.js templates, CLI scaffolding, and 2 developer team seats."
   }
 };
 

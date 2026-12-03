@@ -3,8 +3,8 @@ import { Metadata } from "next";
 import { CreateProjectPageClient } from "./CreateProjectPageClient";
 
 export const metadata: Metadata = {
-  title: "Create Project — NexoreUI Theme Studio & Project Configurator",
-  description: "Customize your framework, pick your signature color palette and border radius, and generate personalized NexoreUI CLI commands for instant setup.",
+  title: "Create Project",
+  description: "Configure your framework, color tokens, radius, and font, then copy the generated npx nexoreui init command.",
   keywords: [
     "create nexore project",
     "shadcn theme generator",
@@ -18,15 +18,16 @@ export const metadata: Metadata = {
     canonical: "/create",
   },
   openGraph: {
-    title: "Create Project — NexoreUI Theme Studio & Project Configurator",
-    description: "Customize your framework, pick your signature color palette and border radius, and generate personalized NexoreUI CLI commands for instant setup.",
+    title: "Create Project | NexoreUI",
+    description: "Configure your framework, color tokens, radius, and font, then copy the generated npx nexoreui init command.",
     url: "https://www.nexoreui.com/create",
+    siteName: "NexoreUI",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Create Project — NexoreUI Theme Studio & Project Configurator",
-    description: "Customize your framework, pick your signature color palette and border radius, and generate personalized NexoreUI CLI commands for instant setup.",
+    title: "Create Project | NexoreUI",
+    description: "Configure your framework, color tokens, radius, and font, then copy the generated npx nexoreui init command.",
   },
 };
 
