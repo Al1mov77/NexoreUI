@@ -3,9 +3,9 @@ import { Metadata } from "next";
 import TemplatesPageClient from "./TemplatesPageClient";
 
 export const metadata: Metadata = {
-  title: "Next.js and Tailwind Templates | NexoreUI",
+  title: "Next.js & Tailwind Templates",
   description:
-    "Full-source Next.js 15 and Tailwind CSS v4 templates: landing pages, dashboards, stores, auth flows and portfolios. Open a live preview, copy the code, or install with the CLI.",
+    "40+ full-source Next.js 15 and Tailwind CSS v4 templates: landing pages, dashboards, stores, auth flows, and portfolios. Preview live, copy the code, or install via CLI.",
   keywords: [
     "nextjs templates",
     "tailwind css templates",
@@ -18,6 +18,20 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "/templates",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "NexoreUI",
+    url: "https://www.nexoreui.com/templates",
+    title: "Next.js & Tailwind Templates | NexoreUI",
+    description:
+      "40+ full-source Next.js 15 and Tailwind CSS v4 templates: landing pages, dashboards, stores, auth flows, and portfolios.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Next.js & Tailwind Templates | NexoreUI",
+    description:
+      "40+ full-source Next.js 15 and Tailwind CSS v4 templates. Preview live, copy the code, or install via CLI.",
   },
 };
 
