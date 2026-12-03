@@ -223,7 +223,7 @@ const METADATA_MAPPING: Record<string, PageInfo> = {
   },
   "interactive-code-block": {
     title: "NexoreUI - Interactive Code Block",
-    description: "Syntax-formatted code viewer with line numbers, theme presets, and 1-click copy.",
+    description: "Syntax-formatted code viewer with line numbers, theme presets, and one-click copy.",
     keywords: ["react code block", "code snippet card", "copy code component"],
   },
   "aurora-border-fx": {
@@ -567,21 +567,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const categoryId = getCategoryIdFromSlug(slug);
   const info = METADATA_MAPPING[categoryId] || METADATA_MAPPING.overview;
+  const cleanTitle = info.title.replace(/^NexoreUI\s*-\s*/, "");
+  const fullTitle = `${cleanTitle} | NexoreUI`;
+  const canonicalPath = `/docs/${slug ? slug.join("/") : "components"}`;
 
   return {
-    title: info.title,
+    title: cleanTitle,
     description: info.description,
     keywords: [...info.keywords, "nexoreui", "react UI library", "tailwind components", "ui components"],
     alternates: {
-      canonical: `/docs/${slug ? slug.join("/") : "components"}`,
+      canonical: canonicalPath,
     },
     openGraph: {
-      title: info.title,
+      type: "website",
+      siteName: "NexoreUI",
+      title: fullTitle,
       description: info.description,
-      url: `https://www.nexoreui.com/docs/${slug ? slug.join("/") : "components"}`,
+      url: `https://www.nexoreui.com${canonicalPath}`,
     },
     twitter: {
-      title: info.title,
+      card: "summary_large_image",
+      title: fullTitle,
       description: info.description,
     },
   };
