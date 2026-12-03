@@ -1,6 +1,11 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import { getLicensesByEmail, redeemInviteToken, getLicenseDetailsByKey, getMemberLicenseByEmail } from "./license-store";
+import {
+  getLicensesByEmail,
+  redeemInviteToken,
+  getLicenseDetailsByKey,
+  getMemberLicenseByEmail,
+} from "./license-store";
 
 export interface AuthUser {
   email: string;
@@ -23,12 +28,35 @@ export interface UserProStatus {
 }
 
 const AUTH_COOKIE_NAME = "nexore_session";
-const SESSION_SECRET = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "nexore-secure-session-secret-key-32b";
+
+const devSecretStore = globalThis as unknown as {
+  __nexore_dev_session_secret?: string;
+};
+
+function getSessionSecret(): string | null {
+  const configured = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  if (configured && configured.trim().length >= 16) {
+    return configured.trim();
+  }
+  if (process.env.NODE_ENV !== "production") {
+    if (!devSecretStore.__nexore_dev_session_secret) {
+      devSecretStore.__nexore_dev_session_secret = crypto
+        .randomBytes(32)
+        .toString("hex");
+    }
+    return devSecretStore.__nexore_dev_session_secret;
+  }
+  return null;
+}
 
 export function signSession(payload: AuthUser): string {
+  const secret = getSessionSecret();
+  if (!secret) {
+    throw new Error("AUTH_SECRET is not configured");
+  }
   const data = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const signature = crypto
-    .createHmac("sha256", SESSION_SECRET)
+    .createHmac("sha256", secret)
     .update(data)
     .digest("base64url");
   return `${data}.${signature}`;
@@ -36,23 +64,35 @@ export function signSession(payload: AuthUser): string {
 
 export function verifySession(token: string): AuthUser | null {
   try {
+    const secret = getSessionSecret();
+    if (!secret) return null;
     const [data, signature] = token.split(".");
     if (!data || !signature) return null;
     const expected = crypto
-      .createHmac("sha256", SESSION_SECRET)
+      .createHmac("sha256", secret)
       .update(data)
       .digest("base64url");
-    if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) {
+    const sigBuf = Buffer.from(signature);
+    const expBuf = Buffer.from(expected);
+    if (
+      sigBuf.length !== expBuf.length ||
+      !crypto.timingSafeEqual(sigBuf, expBuf)
+    ) {
       return null;
     }
-    return JSON.parse(Buffer.from(data, "base64url").toString("utf8")) as AuthUser;
+    return JSON.parse(
+      Buffer.from(data, "base64url").toString("utf8"),
+    ) as AuthUser;
   } catch {
     return null;
   }
 }
 
 function resolveSiteUrl(origin?: string): string {
-  if (origin && (origin.includes("localhost") || origin.includes("127.0.0.1"))) {
+  if (
+    origin &&
+    (origin.includes("localhost") || origin.includes("127.0.0.1"))
+  ) {
     return origin;
   }
   if (process.env.NEXT_PUBLIC_SITE_URL) {
@@ -79,7 +119,10 @@ export function getGoogleOAuthUrl(state?: string, origin?: string): string {
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
 
-export async function exchangeGoogleCode(code: string, origin?: string): Promise<AuthUser | null> {
+export async function exchangeGoogleCode(
+  code: string,
+  origin?: string,
+): Promise<AuthUser | null> {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   if (!clientId || !clientSecret) return null;
