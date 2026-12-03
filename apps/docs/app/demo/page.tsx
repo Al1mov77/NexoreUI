@@ -3,15 +3,15 @@ import { Metadata } from 'next';
 import { DemoPageClient } from './DemoPageClient';
 
 export const metadata: Metadata = {
-  title: 'Interactive Product Tour & Video Showcase — NexoreUI',
+  title: 'Product Demo',
   description:
-    'Watch the full 2-minute product tour of NexoreUI: explore 50+ aesthetic React components, AI layout generation with Nexore Make, and 1-click multi-framework exports.',
+    '2-minute walkthrough of NexoreUI: 72 open-source React components, 40+ Next.js templates, the project configurator, and Nexore Make.',
   keywords: [
     'nexoreui demo',
     'nexoreui product tour',
     'react ui components demo',
     'shadcn demo showcase',
-    'nexore make ai demo',
+    'nexore make demo',
     'interactive ui showcase',
     'video tour walkthrough',
   ],
@@ -19,17 +19,18 @@ export const metadata: Metadata = {
     canonical: '/demo',
   },
   openGraph: {
-    title: 'Interactive Product Tour & Video Showcase — NexoreUI',
+    title: 'Product Demo | NexoreUI',
     description:
-      'Watch the full 2-minute product tour of NexoreUI: explore 50+ aesthetic React components, AI layout generation with Nexore Make, and 1-click multi-framework exports.',
+      '2-minute walkthrough of NexoreUI: 72 open-source React components, 40+ Next.js templates, the project configurator, and Nexore Make.',
     url: 'https://www.nexoreui.com/demo',
+    siteName: 'NexoreUI',
     type: 'video.other',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Interactive Product Tour & Video Showcase — NexoreUI',
+    title: 'Product Demo | NexoreUI',
     description:
-      'Watch the full 2-minute product tour of NexoreUI: explore 50+ aesthetic React components, AI layout generation with Nexore Make, and 1-click multi-framework exports.',
+      '2-minute walkthrough of NexoreUI: 72 open-source React components, 40+ Next.js templates, and Nexore Make.',
   },
 };
 
@@ -37,9 +38,9 @@ export default function DemoPage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'VideoObject',
-    name: 'NexoreUI Interactive Product Tour',
+    name: 'NexoreUI Product Walkthrough',
     description:
-      'A 2-minute cinematic walkthrough of NexoreUI components, interactive studio configurator, and Nexore Make AI generation.',
+      '2-minute walkthrough of NexoreUI components, templates, project configurator, and Nexore Make.',
     thumbnailUrl: 'https://www.nexoreui.com/og-image.png',
     uploadDate: '2026-09-11T21:00:00+05:00',
     contentUrl: 'https://www.nexoreui.com/videos/demo.mp4',

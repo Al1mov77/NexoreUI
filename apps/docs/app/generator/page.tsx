@@ -4,11 +4,25 @@ import { TOOL_THEME_STYLE_CSS } from "../../lib/generator/design-tokens";
 import GeneratorClient from "./GeneratorClient";
 
 export const metadata: Metadata = {
-  title: "Nexore Landing Generator · Procedural Industry Website Engine",
+  title: "Landing Generator",
   description:
-    "Describe your business and watch the engine assemble a clean automotive landing page from real photography and validated specifications.",
+    "Assemble structured Next.js landing pages from real photography, validated specifications, and clean Tailwind CSS v4 tokens.",
   alternates: {
     canonical: "/generator",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "NexoreUI",
+    url: "https://www.nexoreui.com/generator",
+    title: "Landing Generator | NexoreUI",
+    description:
+      "Assemble structured Next.js landing pages from real photography, validated specifications, and clean Tailwind CSS v4 tokens.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Landing Generator | NexoreUI",
+    description:
+      "Assemble structured Next.js landing pages from real photography and validated specifications.",
   },
 };
 
