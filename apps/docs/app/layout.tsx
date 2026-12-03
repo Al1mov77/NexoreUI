@@ -16,11 +16,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "NexoreUI — Modern Animated UI Component Library for React & Next.js",
+    default: "NexoreUI - React Components & Next.js Templates",
     template: "%s | NexoreUI",
   },
-  description: "Open-source React, Tailwind CSS v4, and Framer Motion component library. 72 free components, live theme tokens, interactive playground, and CLI installer.",
-  keywords: ["UI Library", "React Components", "Next.js", "Tailwind CSS", "Framer Motion", "Dark Theme", "Animated Components", "NexoreUI", "Design System"],
+  description: "72 open-source React components and 40+ full-source Next.js templates built with Tailwind CSS v4 and Radix UI. Copy the code or install via CLI.",
+  keywords: ["UI Library", "React Components", "Next.js Templates", "Tailwind CSS v4", "Radix UI", "Framer Motion", "Dark Theme", "NexoreUI", "Design System"],
   authors: [{ name: "NexoreUI" }],
   creator: "NexoreUI",
   publisher: "NexoreUI",
@@ -29,14 +29,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://www.nexoreui.com",
-    title: "NexoreUI - React & Tailwind CSS v4 Component Library",
-    description: "Open-source React, Tailwind CSS v4, and Framer Motion component library. 72 free components, live theme tokens, interactive playground, and CLI installer.",
+    title: "NexoreUI - React Components & Next.js Templates",
+    description: "72 open-source React components and 40+ full-source Next.js templates built with Tailwind CSS v4 and Radix UI. Copy the code or install via CLI.",
     siteName: "NexoreUI"
   },
   twitter: {
     card: "summary_large_image",
-    title: "NexoreUI — Beautiful React Components",
-    description: "Modern, animated, production-ready React 19 components."
+    title: "NexoreUI - React Components & Next.js Templates",
+    description: "72 open-source React components and 40+ full-source Next.js templates built with Tailwind CSS v4 and Radix UI."
   },
   robots: {
     index: true,

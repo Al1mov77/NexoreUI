@@ -3,10 +3,13 @@ import { Metadata } from "next";
 import LandingPage from "./components/landing/LandingPage";
 
 export const metadata: Metadata = {
-  title: "NexoreUI — Build Beautiful Interfaces Faster",
-  description: "Handcrafted React components built on Radix UI and Tailwind CSS v4. Copy the code directly into your project — no lock-in, no subscriptions. TypeScript, dark mode, and accessibility included.",
+  title: {
+    absolute: "NexoreUI - React Components & Next.js Templates",
+  },
+  description: "72 open-source React components and 40+ full-source Next.js templates built on Radix UI and Tailwind CSS v4. Copy the code directly or install with npx nexoreui.",
   keywords: [
     "react components",
+    "nextjs templates",
     "ui library",
     "tailwind css v4",
     "framer motion",
@@ -23,6 +26,18 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  openGraph: {
+    type: "website",
+    url: "https://www.nexoreui.com",
+    siteName: "NexoreUI",
+    title: "NexoreUI - React Components & Next.js Templates",
+    description: "72 open-source React components and 40+ full-source Next.js templates built on Radix UI and Tailwind CSS v4. Copy the code or install with npx nexoreui.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NexoreUI - React Components & Next.js Templates",
+    description: "72 open-source React components and 40+ full-source Next.js templates built on Radix UI and Tailwind CSS v4.",
+  },
 };
 
 export default function Home() {
@@ -34,7 +49,7 @@ export default function Home() {
         "@id": "https://www.nexoreui.com/#website",
         "url": "https://www.nexoreui.com",
         "name": "NexoreUI",
-        "description": "Handcrafted React components built on Radix UI and Tailwind CSS v4."
+        "description": "72 open-source React components and 40+ full-source Next.js templates built on Radix UI and Tailwind CSS v4."
       },
       {
         "@type": "Organization",
