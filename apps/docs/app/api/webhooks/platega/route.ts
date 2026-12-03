@@ -1,25 +1,45 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { fulfillOrder } from "../../../../lib/license-store";
+
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
 
 export async function POST(req: NextRequest) {
   try {
     const incomingSecret = req.headers.get("x-secret");
-    const incomingMerchantId = req.headers.get("x-merchantid") || req.headers.get("x-merchant-id");
+    const incomingMerchantId =
+      req.headers.get("x-merchantid") || req.headers.get("x-merchant-id");
 
-    const expectedSecret = process.env.PLATEGA_SECRET_KEY || process.env.PLATEGA_SECRET;
-    const expectedMerchantId = process.env.PLATEGA_MERCHANT_ID || "fd531c18-70a9-437d-9582-adc858bea8ff";
+    const expectedSecret =
+      process.env.PLATEGA_SECRET_KEY || process.env.PLATEGA_SECRET;
+    const expectedMerchantId = process.env.PLATEGA_MERCHANT_ID;
 
-    if (expectedSecret && incomingSecret && incomingSecret !== expectedSecret) {
+    if (!expectedSecret || !expectedMerchantId) {
       return NextResponse.json(
-        { error: "Unauthorized: invalid X-Secret header" },
-        { status: 401 }
+        { error: "Webhook credentials are not configured" },
+        { status: 503 },
       );
     }
 
-    if (expectedMerchantId && incomingMerchantId && incomingMerchantId !== expectedMerchantId) {
+    if (!incomingSecret || !safeEqual(incomingSecret, expectedSecret)) {
+      return NextResponse.json(
+        { error: "Unauthorized: invalid X-Secret header" },
+        { status: 401 },
+      );
+    }
+
+    if (
+      !incomingMerchantId ||
+      !safeEqual(incomingMerchantId, expectedMerchantId)
+    ) {
       return NextResponse.json(
         { error: "Unauthorized: invalid X-MerchantId header" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -35,13 +55,18 @@ export async function POST(req: NextRequest) {
     };
 
     const orderId = body.payload || body.order_id || body.orderId || body.id;
-    const status = (body.status || "").toLowerCase();
-    const paymentId = body.id || body.payment_id || body.paymentId || body.transaction_id || "platega_payment";
+    const status = (body.status || "").toLowerCase().trim();
+    const paymentId =
+      body.id ||
+      body.payment_id ||
+      body.paymentId ||
+      body.transaction_id ||
+      "platega_payment";
 
     if (!orderId) {
       return NextResponse.json(
         { error: "order_id or payload missing in webhook payload" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -49,27 +74,26 @@ export async function POST(req: NextRequest) {
       status === "confirmed" ||
       status === "paid" ||
       status === "success" ||
-      status === "completed" ||
-      !status
+      status === "completed"
     ) {
       const result = await fulfillOrder(orderId, paymentId);
       if (!result) {
         return NextResponse.json(
           { error: `Order ${orderId} not found` },
-          { status: 404 }
+          { status: 404 },
         );
       }
 
       return NextResponse.json({
         success: true,
         orderId: result.order?.orderId || result.license.orderId,
-        licenseKey: result.license.licenseKey,
       });
     }
 
     return NextResponse.json({ received: true, status });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Webhook processing error";
+    const message =
+      err instanceof Error ? err.message : "Webhook processing error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
