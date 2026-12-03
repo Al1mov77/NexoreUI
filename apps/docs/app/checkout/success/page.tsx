@@ -3,11 +3,17 @@ import { Metadata } from "next";
 import { SuccessPageClient } from "./SuccessPageClient";
 
 export const metadata: Metadata = {
-  title: "Order Confirmed · Pro License — NexoreUI",
+  title: "Order Confirmed",
   description: "Your NexoreUI Pro lifetime license and developer team invite credentials.",
   robots: {
     index: false,
     follow: false,
+  },
+  openGraph: {
+    type: "website",
+    siteName: "NexoreUI",
+    title: "Order Confirmed | NexoreUI",
+    description: "Your NexoreUI Pro lifetime license and developer team invite credentials.",
   },
 };
 

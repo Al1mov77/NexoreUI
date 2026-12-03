@@ -1,9 +1,30 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles, ShieldCheck, CheckCircle2, ArrowRight } from "lucide-react";
+import { ShieldCheck, CheckCircle2, ArrowRight } from "lucide-react";
 import { NexoreLogo } from "../../components/layout/NexoreLogo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "NexoreUI Pro Team Invite",
+  description: "Claim your NexoreUI Pro lifetime developer seat from a teammate invite link.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+  openGraph: {
+    type: "website",
+    siteName: "NexoreUI",
+    title: "NexoreUI Pro Team Invite | NexoreUI",
+    description: "Claim your NexoreUI Pro lifetime developer seat from a teammate invite link.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NexoreUI Pro Team Invite | NexoreUI",
+    description: "Claim your NexoreUI Pro lifetime developer seat.",
+  },
+};
 
 interface InvitePageProps {
   params: Promise<{ token: string }>;

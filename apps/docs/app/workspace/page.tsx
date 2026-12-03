@@ -3,8 +3,23 @@ import { Metadata } from "next";
 import { WorkspacePageClient } from "./WorkspacePageClient";
 
 export const metadata: Metadata = {
-  title: "Team & Workspace License Management — NexoreUI",
-  description: "Manage your NexoreUI Pro license, team collaborator seats, and colleague invite links.",
+  title: "Workspace & License Management",
+  description: "Manage your NexoreUI Pro license, CLI keys, and developer seat invite links.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+  openGraph: {
+    type: "website",
+    siteName: "NexoreUI",
+    title: "Workspace & License Management | NexoreUI",
+    description: "Manage your NexoreUI Pro license, CLI keys, and developer seat invite links.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Workspace & License Management | NexoreUI",
+    description: "Manage your NexoreUI Pro license, CLI keys, and developer seat invite links.",
+  },
 };
 
 export default function WorkspacePage() {
