@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
       if (!details) {
         return NextResponse.json(
           { error: "Order not found or not yet fulfilled" },
-          { status: 404 }
+          { status: 404 },
         );
       }
       return NextResponse.json(details);
@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
       if (!details) {
         return NextResponse.json(
           { error: "License key not found" },
-          { status: 404 }
+          { status: 404 },
         );
       }
       return NextResponse.json(details);
@@ -38,15 +38,9 @@ export async function GET(req: NextRequest) {
     if (email) {
       const cleanEmail = email.toLowerCase().trim();
       const user = await getCurrentUser();
-      const host = req.headers.get("host") || "";
-      const isLocalDev =
-        process.env.NODE_ENV === "development" ||
-        host.includes("localhost") ||
-        host.includes("127.0.0.1");
-
-      const isAuthorized =
-        (user && user.email.toLowerCase().trim() === cleanEmail) ||
-        (isLocalDev && cleanEmail === "alimovumar707@gmail.com");
+      const isAuthorized = Boolean(
+        user && user.email.toLowerCase().trim() === cleanEmail,
+      );
 
       if (!isAuthorized) {
         return NextResponse.json(
@@ -54,7 +48,7 @@ export async function GET(req: NextRequest) {
             error:
               "Authentication required. To view license details, please enter your License Key directly or sign in with the owner email.",
           },
-          { status: 401 }
+          { status: 401 },
         );
       }
 
@@ -64,12 +58,11 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(
       { error: "Provide order_id, key, or email" },
-      { status: 400 }
+      { status: 400 },
     );
-  } catch (err: any) {
-    return NextResponse.json(
-      { error: err?.message || "Failed to fetch license details" },
-      { status: 500 }
-    );
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Failed to fetch license details";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
