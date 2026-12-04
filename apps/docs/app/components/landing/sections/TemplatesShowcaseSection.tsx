@@ -60,7 +60,7 @@ const ShowcaseCard = memo(function ShowcaseCard({
           alt={template.title}
           fill
           unoptimized
-          priority={priority}
+          loading={priority ? "eager" : "lazy"}
           sizes="(max-width: 640px) 340px, (max-width: 1024px) 540px, 680px"
           onLoad={() => setIsLoaded(true)}
           className={`object-cover object-top transition-all duration-700 ease-out group-hover:scale-[1.03] ${

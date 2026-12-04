@@ -1549,7 +1549,7 @@ async function renderAll() {
     for (const relAlt of target.altFiles) {
       const absAlt = path.resolve(relAlt);
       fs.mkdirSync(path.dirname(absAlt), { recursive: true });
-      fs.writeFileSync(absAlt, target.alt + "\n", "utf8");
+      fs.writeFileSync(absAlt, target.alt, "utf8");
     }
 
     console.log(

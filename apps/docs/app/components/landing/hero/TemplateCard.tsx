@@ -31,8 +31,7 @@ export const TemplateCard = memo(function TemplateCard({
         width={480}
         height={300}
         sizes="(max-width: 767px) 46vw, 260px"
-        priority={priority}
-        loading={priority ? undefined : "lazy"}
+        loading={priority ? "eager" : "lazy"}
         className="h-full w-full object-cover object-top"
       />
 
