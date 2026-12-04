@@ -32,6 +32,7 @@ export const TemplateCard = memo(function TemplateCard({
         height={300}
         sizes="(max-width: 767px) 46vw, 260px"
         loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "low" : undefined}
         className="h-full w-full object-cover object-top"
       />
 

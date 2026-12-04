@@ -584,11 +584,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: fullTitle,
       description: info.description,
       url: `https://www.nexoreui.com${canonicalPath}`,
+      images: [
+        {
+          url: "/docs/opengraph-image.png",
+          width: 1200,
+          height: 630,
+          alt: "NexoreUI - 72 MIT React components and Tailwind CSS v4 documentation",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description: info.description,
+      images: ["/docs/twitter-image.png"],
     },
   };
 }
