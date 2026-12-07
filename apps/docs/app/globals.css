@@ -692,6 +692,70 @@ html.dark .nx-word {
   }
 }
 
+/* ═══ Winter Frosted Glass Header Accents ═══ */
+.winter-frost-wash {
+  background: linear-gradient(
+    180deg,
+    rgba(226, 232, 240, 0.34) 0%,
+    rgba(226, 232, 240, 0.08) 42%,
+    transparent 100%
+  );
+}
+
+.dark .winter-frost-wash {
+  background: linear-gradient(
+    180deg,
+    rgba(226, 232, 240, 0.055) 0%,
+    rgba(203, 213, 225, 0.015) 48%,
+    transparent 100%
+  );
+}
+
+.winter-frost-top-edge {
+  background: linear-gradient(
+    90deg,
+    transparent 6%,
+    rgba(148, 163, 184, 0.28) 28%,
+    rgba(100, 116, 139, 0.38) 50%,
+    rgba(148, 163, 184, 0.28) 72%,
+    transparent 94%
+  );
+}
+
+.dark .winter-frost-top-edge {
+  background: linear-gradient(
+    90deg,
+    transparent 6%,
+    rgba(203, 213, 225, 0.24) 28%,
+    rgba(248, 250, 252, 0.44) 50%,
+    rgba(203, 213, 225, 0.24) 72%,
+    transparent 94%
+  );
+}
+
+.winter-frost-bottom-edge {
+  background: linear-gradient(
+    90deg,
+    transparent 10%,
+    rgba(148, 163, 184, 0.3) 34%,
+    rgba(100, 116, 139, 0.42) 50%,
+    rgba(148, 163, 184, 0.3) 66%,
+    transparent 90%
+  );
+}
+
+.dark .winter-frost-bottom-edge {
+  background: linear-gradient(
+    90deg,
+    transparent 10%,
+    rgba(203, 213, 225, 0.2) 34%,
+    rgba(241, 245, 249, 0.36) 50%,
+    rgba(203, 213, 225, 0.2) 66%,
+    transparent 90%
+  );
+}
+
+
 
 
 

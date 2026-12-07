@@ -10,10 +10,17 @@ import { useTheme } from "next-themes";
 import { NexoreLogo } from "./components/layout/NexoreLogo";
 import { ProBadge } from "./components/layout/ProBadge";
 import { FooterSection } from "./components/landing/sections/FooterSection";
+import { WinterSnowfall } from "./components/ui-effects/WinterSnowfall";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { ThemeCustomizerProvider } from "./context/ThemeCustomizerContext";
 import { useProStatus } from "../hooks/useProStatus";
 import { sidebarGroups, TOTAL_COMPONENTS_COUNT } from "./config/navigation";
+import {
+  isWinterFeatureEnabled,
+  isWinterRoute,
+  isSubtleSnowRoute,
+  WINTER_STORAGE_KEY,
+} from "./config/seasonal";
 
 interface LayoutContextType {
   mobileSidebarOpen: boolean;
@@ -158,6 +165,71 @@ function ThemeToggle({ theme, onToggle }: { theme?: string; onToggle: () => void
   );
 }
 
+/* ─── Clean minimal cloud-snow icon (crisp at 16px, distinct from Sun/Moon) ─── */
+function CloudSnowIcon({ enabled, reducedMotion }: { enabled: boolean; reducedMotion: boolean }) {
+  const dotTransition: Transition = reducedMotion
+    ? { duration: 0 }
+    : { duration: 0.22, ease: MENU_EASE };
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className="h-4 w-4"
+      aria-hidden="true"
+    >
+      <path
+        d="M16.75 14.5H9a5.1 5.1 0 1 1 4.9-6.5h2.85a3.25 3.25 0 1 1 0 6.5Z"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={enabled ? "opacity-100" : "opacity-60"}
+      />
+      <motion.g
+        fill="currentColor"
+        initial={false}
+        animate={enabled ? { opacity: 1, y: 0 } : { opacity: 0, y: -2.5 }}
+        transition={dotTransition}
+      >
+        <circle cx="8.2" cy="18.2" r="1.05" />
+        <circle cx="12" cy="19.6" r="1.05" />
+        <circle cx="15.8" cy="18.2" r="1.05" />
+      </motion.g>
+    </svg>
+  );
+}
+
+/* ─── Winter snow toggle ─── */
+function SnowToggle({
+  enabled,
+  onToggle,
+  reducedMotion,
+}: {
+  enabled: boolean;
+  onToggle: () => void;
+  reducedMotion: boolean;
+}) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onToggle}
+      whileTap={{ scale: 0.92 }}
+      transition={SPRING}
+      aria-pressed={enabled}
+      aria-label={enabled ? "Disable snowfall" : "Enable snowfall"}
+      title={enabled ? "Snowfall: On" : "Snowfall: Off"}
+      className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full overflow-hidden bg-black/[0.02] hover:bg-black/[0.05] dark:bg-white/[0.03] dark:hover:bg-white/[0.07] border border-black/[0.07] dark:border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.7)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.07)] transition-colors cursor-pointer ${
+        enabled
+          ? "text-foreground"
+          : "text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      <CloudSnowIcon enabled={enabled} reducedMotion={reducedMotion} />
+    </motion.button>
+  );
+}
+
 /* ─── Mobile sheet variants ─── */
 const sheetList: Variants = {
   hidden: {},
@@ -190,13 +262,43 @@ function LayoutClientInner({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname() || "/";
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(true);
+  const winterFeatureActive = isWinterFeatureEnabled();
+  const [snowEnabled, setSnowEnabled] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!mounted || !winterFeatureActive) return;
+    try {
+      const saved = localStorage.getItem(WINTER_STORAGE_KEY);
+      if (saved === "on") {
+        setSnowEnabled(true);
+      } else if (saved === "off") {
+        setSnowEnabled(false);
+      } else {
+        setSnowEnabled(!prefersReducedMotion);
+      }
+    } catch {
+      setSnowEnabled(!prefersReducedMotion);
+    }
+  }, [mounted, prefersReducedMotion, winterFeatureActive]);
+
+  const toggleSnow = () => {
+    setSnowEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(WINTER_STORAGE_KEY, next ? "on" : "off");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!mounted) return;
@@ -279,6 +381,9 @@ function LayoutClientInner({ children }: { children: React.ReactNode }) {
   const isMake = pathname.startsWith("/nexoremake");
   const isMakeEditor = pathname === "/nexoremake";
   const isPreview = pathname.startsWith("/templates/preview");
+  const showWinterControls = mounted && winterFeatureActive && isWinterRoute(pathname);
+  const isSnowActive = showWinterControls && snowEnabled;
+  const isSubtleSnow = isSubtleSnowRoute(pathname);
 
   // Close the mobile sheet on navigation
   useEffect(() => {
@@ -346,6 +451,10 @@ function LayoutClientInner({ children }: { children: React.ReactNode }) {
       }}
     >
       <div className={`relative flex ${isMakeEditor ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"} flex-col bg-background text-foreground`}>
+        {winterFeatureActive && (
+          <WinterSnowfall active={isSnowActive} subtle={isSubtleSnow} theme={resolvedTheme} />
+        )}
+
         {/* ─── Top Announcement Bar (NexoreUI 2.0) ─── */}
         {!bannerDismissed && !isMake && (
           <div className="relative z-50 w-full border-b border-border/70 bg-muted/40 px-3 sm:px-4 py-2 text-xs backdrop-blur-md">
@@ -388,7 +497,29 @@ function LayoutClientInner({ children }: { children: React.ReactNode }) {
                 : "bg-background/60 backdrop-blur-xl backdrop-saturate-150 border-transparent"
             }`}
           >
-            <div className="mx-auto flex h-16 max-w-screen-2xl items-center justify-between gap-4 px-4 sm:px-6">
+            {winterFeatureActive && (
+              <>
+                <span
+                  aria-hidden="true"
+                  className={`winter-frost-wash pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+                    isSnowActive && !mobileSidebarOpen ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`winter-frost-top-edge pointer-events-none absolute inset-x-0 top-0 h-px transition-opacity duration-500 ${
+                    isSnowActive && !mobileSidebarOpen ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`winter-frost-bottom-edge pointer-events-none absolute inset-x-0 bottom-0 h-px transition-opacity duration-500 ${
+                    isSnowActive && !mobileSidebarOpen ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+              </>
+            )}
+            <div className="relative z-10 mx-auto flex h-16 max-w-screen-2xl items-center justify-between gap-4 px-4 sm:px-6">
               {/* Left: Brand */}
               <Link href="/" className="group flex items-center gap-2.5 shrink-0" aria-label="NexoreUI home">
                 <NexoreLogo size={20} />
@@ -501,6 +632,18 @@ function LayoutClientInner({ children }: { children: React.ReactNode }) {
                   <Github className="h-4 w-4" />
                   <span className="sr-only">GitHub</span>
                 </motion.a>
+
+                {winterFeatureActive && isWinterRoute(pathname) && (
+                  mounted ? (
+                    <SnowToggle
+                      enabled={snowEnabled}
+                      onToggle={toggleSnow}
+                      reducedMotion={prefersReducedMotion}
+                    />
+                  ) : (
+                    <span className="h-9 w-9" aria-hidden />
+                  )
+                )}
 
                 {mounted ? (
                   <ThemeToggle theme={theme} onToggle={toggleTheme} />
