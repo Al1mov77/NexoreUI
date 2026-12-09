@@ -61,6 +61,22 @@ const FIZZWICK_ASSETS_LIST = [
   ...Array.from({ length: 4 }, (_, i) => `/templates/fizzwick/fx-blueberry-${i}.webp`),
 ];
 
+const TIMBERLINE_ASSETS_LIST = [
+  "/templates/timberline/layer-1-foundation.webp",
+  "/templates/timberline/layer-2-interior.webp",
+  "/templates/timberline/layer-3-walls.webp",
+  "/templates/timberline/layer-4-roof.webp",
+  "/templates/timberline/facade-charred-day.webp",
+  "/templates/timberline/facade-charred-dusk.webp",
+  "/templates/timberline/facade-larch-day.webp",
+  "/templates/timberline/facade-larch-dusk.webp",
+  "/templates/timberline/facade-zinc-day.webp",
+  "/templates/timberline/facade-zinc-dusk.webp",
+  "/templates/timberline/macro-yakisugi.webp",
+  "/templates/timberline/macro-larch.webp",
+  "/templates/timberline/macro-zinc.webp",
+];
+
 const MACHINA65_ASSETS_LIST = [
   "/templates/machina-65/hero-board.webp",
   "/templates/machina-65/exploded-1-keycaps.webp",
@@ -122,6 +138,10 @@ const SOLECRAFT_ASSETS_LIST = [
 ];
 
 const TEMPLATE_MEDIA_ASSETS: Record<string, string[]> = {
+  "template-timberline-cabin-pro": TIMBERLINE_ASSETS_LIST,
+  "template-timberline-cabin": TIMBERLINE_ASSETS_LIST,
+  "timberline-cabin": TIMBERLINE_ASSETS_LIST,
+  "timberline": TIMBERLINE_ASSETS_LIST,
   "template-machina-65-pro": MACHINA65_ASSETS_LIST,
   "machina-65": MACHINA65_ASSETS_LIST,
   "machina65": MACHINA65_ASSETS_LIST,
@@ -262,6 +282,7 @@ const TEMPLATE_MEDIA_ASSETS: Record<string, string[]> = {
 };
 
 export const PRO_TEMPLATES: Array<{ id: string; slug: string; title: string }> = [
+  { id: 'template-timberline-cabin-pro', slug: 'timberline-cabin', title: 'TIMBERLINE — Modular CLT Cabin & Architectural Studio' },
   { id: 'template-machina-65-pro', slug: 'machina-65', title: 'MACHINA 65 CNC Mechanical Keyboard & Acoustic Studio' },
   { id: 'template-solecraft-pro', slug: 'solecraft', title: 'SOLECRAFT — Run-89 Footwear Atelier & Box Studio' },
   { id: 'template-fizzwick-soda-pro', slug: 'fizzwick-soda', title: 'FIZZWICK — 3D WebGL Soda Can & 3-Pack Studio' },

@@ -1,4 +1,5 @@
 const PRO_SNIPPET_PLACEHOLDER = "";
+const timberlineCabinCode = PRO_SNIPPET_PLACEHOLDER;
 const machina65Code = PRO_SNIPPET_PLACEHOLDER;
 const solecraftCode = PRO_SNIPPET_PLACEHOLDER;
 const fizzwickSodaCode = PRO_SNIPPET_PLACEHOLDER;
@@ -111,6 +112,9 @@ export interface TemplateItem {
 
 /* Native Cinematic Video Flagships with bespoke interactive engines */
 export const CINEMATIC_VIDEO_TEMPLATE_IDS = new Set<string>([
+  "template-timberline-cabin-pro",
+  "timberline-cabin",
+  "timberline",
   "template-machina-65-pro",
   "machina-65",
   "machina65",
@@ -171,6 +175,10 @@ export function isCinematicVideoTemplate(id: string): boolean {
 }
 
 export const TEMPLATE_PREVIEW_IMAGES: Record<string, string> = {
+  "timberline": "/templates/previews/timberline-cabin.webp",
+  "timberline-cabin": "/templates/previews/timberline-cabin.webp",
+  "template-timberline-cabin": "/templates/previews/timberline-cabin.webp",
+  "template-timberline-cabin-pro": "/templates/previews/timberline-cabin.webp",
   "machina-65": "/templates/previews/machina-65.webp",
   "machina65": "/templates/previews/machina-65.webp",
   "template-machina-65-pro": "/templates/previews/machina-65.webp",
@@ -304,6 +312,28 @@ export function getTemplatePreviewVideo(idOrSlug: string): string | undefined {
 
 
 export const TEMPLATES: TemplateItem[] = [
+  {
+    id: "template-timberline-cabin-pro",
+    slug: "timberline-cabin",
+    previewImage: "/templates/previews/timberline-cabin.webp",
+    title: "TIMBERLINE — Modular CLT Cabin & Architectural Studio",
+    subtitle: "Full-bleed 3-beat forest scroll cinema, borderless floating 3D house unbuild with room zoom, split-cabin facade curtain wipe, expanding 2.4x grain gallery, and soft tonal configurator",
+    description: "A warm, non-boxy architectural dwelling showcase crafted around full-bleed Nordic forest photography, borderless tonal surfaces, and floating tactile capsules. Scroll through a three-beat pine clearing cinema as morning sunlight melts into wood-stove firelight, float all four 3D orthographic cabin assemblies apart in open space or peel off the roof and walls to zoom into the rift-oak rooms, drag a soft curtain across tripod-locked claddings, expand three macro wood and zinc plates under a 2.4x optical lens, and shape your build.",
+    category: "Architecture",
+    badge: "3D Cabin Cinema",
+    badgeColor: "border-border text-foreground bg-card",
+    tags: ["Architecture", "Configurator", "3D Cutaway", "Before/After Wipe", "Optical Loupe"],
+    cliCommand: "npx nexoreui add template-timberline-cabin-pro",
+    features: [
+      "Full-bleed 3-beat pinned forest cinema transitioning morning pine sunlight into 2700K wood-stove firelight with floating capsule skin dock",
+      "Borderless open-space 4-layer 3D orthographic cabin unbuild with shell peel and smooth camera pan-zoom into rift-oak rooms",
+      "Wide rounded split-curtain facade wipe comparing Yakisugi Charred Cedar, Siberian Larch, and Titanium-Zinc in daylight or firelight",
+      "Expanding three-panel tactile macro gallery with pointer-tracking 2.4x circular optical glass loupe over real timber and folded zinc",
+      "Borderless SL4 tonal sanctuary configurator pairing live day/night cabin photography with circular wood swatches and capsule equipment toggles",
+      "Warm Espresso Pine and Nordic Linen themes set in Outfit and Plus Jakarta Sans across Desktop, Tablet, and 375px Mobile",
+    ],
+    codeSnippet: timberlineCabinCode,
+  },
   {
     id: "template-machina-65-pro",
     slug: "machina-65",

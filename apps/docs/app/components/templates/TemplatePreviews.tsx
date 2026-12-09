@@ -42,9 +42,15 @@ import { ToyberryStorePreview } from "./previews/ToyberryStorePreview";
 import { FizzwickSodaPreview } from "./previews/FizzwickSodaPreview";
 import { SolecraftPreview } from "./previews/SolecraftPreview";
 import { Machina65Preview } from "./previews/Machina65Preview";
+import { TimberlineCabinPreview } from "./previews/TimberlineCabinPreview";
 
 export function RenderTemplatePreview({ templateId }: { templateId: string }) {
   switch (templateId) {
+    case "template-timberline-cabin-pro":
+    case "template-timberline-cabin":
+    case "timberline-cabin":
+    case "timberline":
+      return <TimberlineCabinPreview />;
     case "template-machina-65-pro":
     case "template-machina-65":
     case "machina-65":
