@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, Terminal, Copy, Check } from "lucide-react";
 import { TemplatesMarquee } from "../hero/TemplatesMarquee";
 import { copyToClipboard } from "../../../utils/clipboard";
 import { TOTAL_COMPONENTS_COUNT } from "../../../config/navigation";
+import { useLayout } from "../../../LayoutClient";
 import { Button } from "nexoreui";
 
 // Mini interactive demos shown in the hero grid
@@ -152,6 +153,9 @@ const showcaseItemVariants = {
 
 export function HeroSection() {
   const [copied, setCopied] = useState(false);
+  const { introActive } = useLayout();
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const holdForIntro = introActive && !prefersReducedMotion;
 
   const handleCopyCli = async () => {
     await copyToClipboard("npx nexoreui init");
@@ -170,9 +174,13 @@ export function HeroSection() {
       <div className="max-w-4xl mx-auto flex flex-col items-center z-10">
         <motion.h1
           id="hero-title"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+          animate={holdForIntro ? { opacity: 0, y: 16 } : { opacity: 1, y: 0 }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 0.6, ease: [0.16, 1, 0.3, 1] }
+          }
           className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-[-0.04em] mb-6 leading-[1.04] text-foreground"
         >
           Build beautiful <br className="hidden sm:inline" />
@@ -181,9 +189,13 @@ export function HeroSection() {
 
         {/* Subtitle */}
         <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.15 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={holdForIntro ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 0.4, delay: 0.12 }
+          }
           className="text-base sm:text-lg text-muted-foreground max-w-2xl mb-10 leading-relaxed px-2 font-normal"
         >
           Handcrafted components built on Radix UI and Tailwind CSS v4.
@@ -192,9 +204,13 @@ export function HeroSection() {
 
         {/* CTAs & Interactive Command Bar */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.25 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={holdForIntro ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 0.4, delay: 0.22 }
+          }
           className="flex flex-wrap items-center justify-center gap-3.5"
         >
           {/* Centerpiece: Aurora Pill "Get Started" Button matching AuroraSearchPill */}
@@ -271,9 +287,13 @@ export function HeroSection() {
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+        animate={holdForIntro ? { opacity: 0, y: 20 } : { opacity: 1, y: 0 }}
+        transition={
+          prefersReducedMotion
+            ? { duration: 0 }
+            : { duration: 0.7, delay: 0.22, ease: [0.16, 1, 0.3, 1] }
+        }
         className="w-full z-10 mt-2 mb-16 sm:mb-20 relative"
       >
         <div className="opacity-100 transition-opacity duration-300">
@@ -310,8 +330,8 @@ export function HeroSection() {
       {/* 6-component mini showcase grid */}
       <motion.div
         variants={showcaseContainerVariants}
-        initial="hidden"
-        animate="visible"
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate={holdForIntro ? "hidden" : "visible"}
         className="w-full max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 px-4 z-10"
       >
         {componentShowcases.map((comp) => {
@@ -337,9 +357,9 @@ export function HeroSection() {
 
       {/* Browse all link */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.8 }}
-        transition={{ delay: 0.5 }}
+        initial={prefersReducedMotion ? false : { opacity: 0 }}
+        animate={holdForIntro ? { opacity: 0 } : { opacity: 0.8 }}
+        transition={prefersReducedMotion ? { duration: 0 } : { delay: 0.45 }}
         className="mt-12 z-10"
       >
         <Link
