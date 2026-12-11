@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,6 +9,12 @@ import { motion, AnimatePresence, useReducedMotion, type Transition, type Varian
 import { useTheme } from "next-themes";
 import { NexoreLogo } from "./components/layout/NexoreLogo";
 import { ProBadge } from "./components/layout/ProBadge";
+import {
+  SiteIntroSplash,
+  INTRO_STORAGE_KEY,
+  isIntroExcludedPath,
+  type IntroPhase,
+} from "./components/layout/SiteIntroSplash";
 import { FooterSection } from "./components/landing/sections/FooterSection";
 import { WinterSnowfall } from "./components/ui-effects/WinterSnowfall";
 import { useAnalytics } from "../hooks/useAnalytics";
@@ -21,6 +27,9 @@ import {
   isSubtleSnowRoute,
   WINTER_STORAGE_KEY,
 } from "./config/seasonal";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface LayoutContextType {
   mobileSidebarOpen: boolean;
@@ -269,6 +278,132 @@ function LayoutClientInner({ children }: { children: React.ReactNode }) {
   const [bannerDismissed, setBannerDismissed] = useState(true);
   const winterFeatureActive = isWinterFeatureEnabled();
   const [snowEnabled, setSnowEnabled] = useState(false);
+  const [introPhase, setIntroPhase] = useState<IntroPhase>("idle");
+  const introPhaseRef = useRef<IntroPhase>("idle");
+  const didStartIntroRef = useRef(false);
+  const introCancelledRef = useRef(false);
+  const introTimersRef = useRef<number[]>([]);
+
+  const clearIntroTimers = useCallback(() => {
+    for (const id of introTimersRef.current) {
+      window.clearTimeout(id);
+    }
+    introTimersRef.current = [];
+  }, []);
+
+  const beginIntroExit = useCallback(() => {
+    if (introPhaseRef.current === "exiting" || introPhaseRef.current === "done") {
+      return;
+    }
+    introCancelledRef.current = true;
+    clearIntroTimers();
+    try {
+      window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
+    } catch {
+      // ignore storage errors
+    }
+    introPhaseRef.current = "exiting";
+    setIntroPhase("exiting");
+    document.documentElement.style.overflow = "";
+    delete document.documentElement.dataset.nexoreIntro;
+
+    const doneId = window.setTimeout(() => {
+      introPhaseRef.current = "done";
+      setIntroPhase("done");
+    }, 520);
+    introTimersRef.current.push(doneId);
+  }, [clearIntroTimers]);
+
+  useIsomorphicLayoutEffect(() => {
+    const currentPath = window.location.pathname || "/";
+    const reduced = Boolean(
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    );
+    const forced =
+      new URLSearchParams(window.location.search).get("intro") === "1";
+    const pendingFromBootstrap =
+      document.documentElement.dataset.nexoreIntro === "pending";
+
+    let alreadySeen = false;
+    try {
+      alreadySeen = window.sessionStorage.getItem(INTRO_STORAGE_KEY) === "1";
+    } catch {
+      alreadySeen = false;
+    }
+
+    const shouldPlay =
+      didStartIntroRef.current ||
+      (!isIntroExcludedPath(currentPath) &&
+        !reduced &&
+        (forced || pendingFromBootstrap || !alreadySeen));
+
+    if (!shouldPlay) {
+      delete document.documentElement.dataset.nexoreIntro;
+      document.documentElement.style.overflow = "";
+      introPhaseRef.current = "done";
+      setIntroPhase("done");
+      return;
+    }
+
+    didStartIntroRef.current = true;
+    introCancelledRef.current = false;
+    introPhaseRef.current = "waiting";
+    setIntroPhase("waiting");
+    document.documentElement.style.overflow = "hidden";
+
+    let effectDisposed = false;
+    let readyRaf1 = 0;
+    let readyRaf2 = 0;
+
+    const clearBootstrapRaf = window.requestAnimationFrame(() => {
+      try {
+        window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
+      } catch {
+        // ignore storage errors
+      }
+      delete document.documentElement.dataset.nexoreIntro;
+    });
+
+    const startPlayback = () => {
+      if (effectDisposed || introCancelledRef.current) return;
+      introPhaseRef.current = "playing";
+      setIntroPhase("playing");
+
+      const exitId = window.setTimeout(() => {
+        beginIntroExit();
+      }, 2480);
+      introTimersRef.current.push(exitId);
+    };
+
+    const fontsPromise =
+      "fonts" in document && document.fonts?.ready
+        ? document.fonts.ready.then(() => undefined).catch(() => undefined)
+        : Promise.resolve();
+
+    const maxFontWaitPromise = new Promise<void>((resolve) => {
+      const id = window.setTimeout(resolve, 320);
+      introTimersRef.current.push(id);
+    });
+
+    Promise.race([fontsPromise, maxFontWaitPromise]).then(() => {
+      if (effectDisposed || introCancelledRef.current) return;
+      readyRaf1 = window.requestAnimationFrame(() => {
+        if (effectDisposed || introCancelledRef.current) return;
+        readyRaf2 = window.requestAnimationFrame(() => {
+          startPlayback();
+        });
+      });
+    });
+
+    return () => {
+      effectDisposed = true;
+      window.cancelAnimationFrame(clearBootstrapRaf);
+      window.cancelAnimationFrame(readyRaf1);
+      window.cancelAnimationFrame(readyRaf2);
+      clearIntroTimers();
+      document.documentElement.style.overflow = "";
+    };
+  }, [beginIntroExit, clearIntroTimers]);
 
   useEffect(() => {
     setMounted(true);
@@ -426,6 +561,23 @@ function LayoutClientInner({ children }: { children: React.ReactNode }) {
 
   const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
+  const introActive = introPhase === "waiting" || introPhase === "playing";
+  const pageRevealStyle: React.CSSProperties | undefined =
+    introPhase === "waiting" || introPhase === "playing"
+      ? {
+          transform: "translateY(8px) scale(0.992)",
+          transformOrigin: "50% 0%",
+          willChange: "transform",
+        }
+      : introPhase === "exiting"
+      ? {
+          transform: "translateY(0px) scale(1)",
+          transformOrigin: "50% 0%",
+          transition: "transform 460ms cubic-bezier(0.16, 1, 0.3, 1)",
+          willChange: "transform",
+        }
+      : undefined;
+
   if (isPreview) {
     return (
       <LayoutContext.Provider
@@ -451,10 +603,14 @@ function LayoutClientInner({ children }: { children: React.ReactNode }) {
         setMobileSidebarOpen,
         searchOpen,
         setSearchOpen,
-        introActive: false,
+        introActive,
       }}
     >
-      <div className={`relative flex ${isMakeEditor ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"} flex-col bg-background text-foreground`}>
+      <SiteIntroSplash phase={introPhase} onSkip={beginIntroExit} />
+      <div
+        style={pageRevealStyle}
+        className={`relative flex ${isMakeEditor ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"} flex-col bg-background text-foreground`}
+      >
         {winterFeatureActive && (
           <WinterSnowfall active={isSnowActive} subtle={isSubtleSnow} theme={resolvedTheme} />
         )}
