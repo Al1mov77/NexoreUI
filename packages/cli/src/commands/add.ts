@@ -61,6 +61,13 @@ const FIZZWICK_ASSETS_LIST = [
   ...Array.from({ length: 4 }, (_, i) => `/templates/fizzwick/fx-blueberry-${i}.webp`),
 ];
 
+const HELION_ASSETS_LIST = [
+  "/templates/helion/horizon-hero.webp",
+  "/templates/helion/case-northgate.webp",
+  "/templates/helion/case-kora.webp",
+  "/templates/helion/case-solaris.webp",
+];
+
 const TIMBERLINE_ASSETS_LIST = [
   "/templates/timberline/layer-1-foundation.webp",
   "/templates/timberline/layer-2-interior.webp",
@@ -138,6 +145,10 @@ const SOLECRAFT_ASSETS_LIST = [
 ];
 
 const TEMPLATE_MEDIA_ASSETS: Record<string, string[]> = {
+  "template-helion-studio-pro": HELION_ASSETS_LIST,
+  "template-helion-studio": HELION_ASSETS_LIST,
+  "helion-studio": HELION_ASSETS_LIST,
+  "helion": HELION_ASSETS_LIST,
   "template-timberline-cabin-pro": TIMBERLINE_ASSETS_LIST,
   "template-timberline-cabin": TIMBERLINE_ASSETS_LIST,
   "timberline-cabin": TIMBERLINE_ASSETS_LIST,
@@ -282,6 +293,7 @@ const TEMPLATE_MEDIA_ASSETS: Record<string, string[]> = {
 };
 
 export const PRO_TEMPLATES: Array<{ id: string; slug: string; title: string }> = [
+  { id: 'template-helion-studio-pro', slug: 'helion-studio', title: 'HELION - Design & Engineering Studio' },
   { id: 'template-timberline-cabin-pro', slug: 'timberline-cabin', title: 'TIMBERLINE — Modular CLT Cabin & Architectural Studio' },
   { id: 'template-machina-65-pro', slug: 'machina-65', title: 'MACHINA 65 CNC Mechanical Keyboard & Acoustic Studio' },
   { id: 'template-solecraft-pro', slug: 'solecraft', title: 'SOLECRAFT — Run-89 Footwear Atelier & Box Studio' },

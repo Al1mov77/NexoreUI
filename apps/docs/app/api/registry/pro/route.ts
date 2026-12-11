@@ -44,6 +44,13 @@ const FIZZWICK_ASSETS_LIST = [
   ...Array.from({ length: 4 }, (_, i) => `/templates/fizzwick/fx-blueberry-${i}.webp`),
 ];
 
+const HELION_ASSETS_LIST = [
+  "/templates/helion/horizon-hero.webp",
+  "/templates/helion/case-northgate.webp",
+  "/templates/helion/case-kora.webp",
+  "/templates/helion/case-solaris.webp",
+];
+
 const TIMBERLINE_ASSETS_LIST = [
   "/templates/timberline/layer-1-foundation.webp",
   "/templates/timberline/layer-2-interior.webp",
@@ -121,6 +128,10 @@ const SOLECRAFT_ASSETS_LIST = [
 ];
 
 const TEMPLATE_MEDIA_ASSETS: Record<string, string[]> = {
+  "template-helion-studio-pro": HELION_ASSETS_LIST,
+  "template-helion-studio": HELION_ASSETS_LIST,
+  "helion-studio": HELION_ASSETS_LIST,
+  "helion": HELION_ASSETS_LIST,
   "template-timberline-cabin-pro": TIMBERLINE_ASSETS_LIST,
   "template-timberline-cabin": TIMBERLINE_ASSETS_LIST,
   "timberline-cabin": TIMBERLINE_ASSETS_LIST,
