@@ -755,6 +755,20 @@ html.dark .nx-word {
   );
 }
 
+/* ═══ Pre-paint Site Intro Guard (zero SSR flicker on first tab entry) ═══ */
+html[data-nexore-intro="pending"] {
+  overflow: hidden;
+}
+
+html[data-nexore-intro="pending"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background-color: var(--background);
+  pointer-events: none;
+}
+
 
 
 
