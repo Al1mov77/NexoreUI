@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { X, ArrowRight } from "lucide-react";
 import { useProStatus } from "../../../hooks/useProStatus";
+import { useLayout } from "../../LayoutClient";
 
 const TOAST_PARTICLES = [
   { cx: "10%", cy: "25%", r: 1, min: 0.2, max: 0.8, d: 4.0, delay: 0 },
@@ -19,6 +20,7 @@ const TOAST_PARTICLES = [
 
 export function ProPromoNotification() {
   const { isPro } = useProStatus();
+  const { introActive } = useLayout();
   const [isVisible, setIsVisible] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
@@ -26,6 +28,10 @@ export function ProPromoNotification() {
     // If the user already has Pro, the reminder modal must NEVER appear
     if (isPro) {
       setIsVisible(false);
+      return;
+    }
+
+    if (introActive) {
       return;
     }
 
@@ -44,7 +50,7 @@ export function ProPromoNotification() {
     }, 900);
 
     return () => clearTimeout(timer);
-  }, [isPro]);
+  }, [isPro, introActive]);
 
   const handleDismiss = () => {
     setIsVisible(false);
