@@ -43,9 +43,15 @@ import { FizzwickSodaPreview } from "./previews/FizzwickSodaPreview";
 import { SolecraftPreview } from "./previews/SolecraftPreview";
 import { Machina65Preview } from "./previews/Machina65Preview";
 import { TimberlineCabinPreview } from "./previews/TimberlineCabinPreview";
+import { HelionStudioPreview } from "./previews/HelionStudioPreview";
 
 export function RenderTemplatePreview({ templateId }: { templateId: string }) {
   switch (templateId) {
+    case "template-helion-studio-pro":
+    case "template-helion-studio":
+    case "helion-studio":
+    case "helion":
+      return <HelionStudioPreview />;
     case "template-timberline-cabin-pro":
     case "template-timberline-cabin":
     case "timberline-cabin":

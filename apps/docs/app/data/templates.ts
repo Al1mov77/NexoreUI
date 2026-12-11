@@ -1,4 +1,5 @@
 const PRO_SNIPPET_PLACEHOLDER = "";
+const helionStudioCode = PRO_SNIPPET_PLACEHOLDER;
 const timberlineCabinCode = PRO_SNIPPET_PLACEHOLDER;
 const machina65Code = PRO_SNIPPET_PLACEHOLDER;
 const solecraftCode = PRO_SNIPPET_PLACEHOLDER;
@@ -175,6 +176,10 @@ export function isCinematicVideoTemplate(id: string): boolean {
 }
 
 export const TEMPLATE_PREVIEW_IMAGES: Record<string, string> = {
+  "helion": "/templates/previews/helion-studio-card.webp",
+  "helion-studio": "/templates/previews/helion-studio-card.webp",
+  "template-helion-studio": "/templates/previews/helion-studio-card.webp",
+  "template-helion-studio-pro": "/templates/previews/helion-studio-card.webp",
   "timberline": "/templates/previews/timberline-cabin.webp",
   "timberline-cabin": "/templates/previews/timberline-cabin.webp",
   "template-timberline-cabin": "/templates/previews/timberline-cabin.webp",
@@ -312,6 +317,28 @@ export function getTemplatePreviewVideo(idOrSlug: string): string | undefined {
 
 
 export const TEMPLATES: TemplateItem[] = [
+  {
+    id: "template-helion-studio-pro",
+    slug: "helion-studio",
+    previewImage: "/templates/previews/helion-studio-card.webp",
+    title: "HELION - Design & Engineering Studio",
+    subtitle: "Photorealistic solar eclipse horizon hero, word-scrubbed approach manifesto, studio photography work index with live UI tabs, scope calculator, and horizon brief",
+    description: "A dark atmospheric design and software engineering studio landing page built around a full-bleed photorealistic solar eclipse horizon, GPU scroll and pointer parallax, and oversized architectural wordmark. Features a purely typographic word-by-word scroll manifesto, interactive Selected Work index pairing bespoke dark-copper studio photography with live interactive UI and system specs, a transparent fixed-fee Scope Studio configurator, scroll-scrubbed 4-stage cadence timeline, and validated project brief form across Desktop, Tablet, and 375px Mobile.",
+    category: "Agency",
+    badge: "Eclipse Light Hero",
+    badgeColor: "border-border text-foreground bg-card",
+    tags: ["Agency", "Eclipse Light", "Photography", "Scope Configurator", "Work Index", "Dark & Light"],
+    cliCommand: "npx nexoreui add template-helion-studio-pro",
+    features: [
+      "Full-bleed photorealistic solar eclipse horizon with nearest-scroller parallax, pointer depth, and oversized architectural studio wordmark",
+      "Purely typographic studio manifesto with nearest-scroller word-by-word illumination and hairline operating principles",
+      "Interactive 3-case Selected Work index combining bespoke dark-copper studio photography with live UI components and system specs",
+      "Scope Studio fixed-fee configurator with layoutId track and cadence selectors, spring module switches, animated totals, and direct brief attachment",
+      "Scroll-scrubbed 4-phase delivery timeline adapting from a horizontal rule on desktop to a vertical progress rail on 375px mobile",
+      "Zero-leak Framer Motion architecture supporting Obsidian Copper dark and Warm Alabaster daylight themes with full reduced-motion parity",
+    ],
+    codeSnippet: helionStudioCode,
+  },
   {
     id: "template-timberline-cabin-pro",
     slug: "timberline-cabin",
