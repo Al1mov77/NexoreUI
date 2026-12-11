@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export type IntroPhase = "idle" | "waiting" | "playing" | "exiting" | "done";
@@ -19,8 +19,12 @@ interface SiteIntroSplashProps {
   onSkip: () => void;
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 const EASE_STROKE: [number, number, number, number] = [0.65, 0, 0.2, 1];
 const EASE_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE_GLIDE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const EASE_EXIT: [number, number, number, number] = [0.4, 0, 0.2, 1];
 
 const RIBBON_SPINE_PATH = "M 21 81.5 L 21 19.5 L 63.5 66.5";
@@ -31,12 +35,43 @@ const RIGHT_WING_PATH =
 const STAR_PATH =
   "M 82.5 11.5 Q 83.4 20.1 92 21 Q 83.4 21.9 82.5 30.5 Q 81.6 21.9 73 21 Q 81.6 20.1 82.5 11.5 Z";
 
+function getFallbackShift(): number {
+  if (typeof window === "undefined") return 142;
+  if (window.innerWidth >= 1024) return 142;
+  if (window.innerWidth >= 640) return 128;
+  return 96;
+}
+
+function getGapPx(): number {
+  if (typeof window === "undefined") return 24;
+  if (window.innerWidth >= 1024) return 24;
+  if (window.innerWidth >= 640) return 20;
+  return 16;
+}
+
 export function SiteIntroSplash({ phase, onSkip }: SiteIntroSplashProps) {
   const uid = useId().replace(/:/g, "");
   const isVisible =
     phase === "waiting" || phase === "playing" || phase === "exiting";
   const isPlayingOrExiting = phase === "playing" || phase === "exiting";
   const isExiting = phase === "exiting";
+
+  const wordmarkRef = useRef<HTMLDivElement | null>(null);
+  const [measuredShift, setMeasuredShift] = useState<number | null>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!isVisible) {
+      setMeasuredShift(null);
+      return;
+    }
+
+    const el = wordmarkRef.current;
+    if (!el) return;
+    const wordWidth = el.getBoundingClientRect().width;
+    if (wordWidth > 40) {
+      setMeasuredShift(Math.round((wordWidth + getGapPx()) / 2));
+    }
+  }, [phase, isVisible]);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -56,6 +91,8 @@ export function SiteIntroSplash({ phase, onSkip }: SiteIntroSplashProps) {
   const foldShadowId = `nx-fold-${uid}`;
   const wingClipId = `nx-wing-clip-${uid}`;
   const wingGradId = `nx-wing-${uid}`;
+
+  const initialShift = measuredShift ?? getFallbackShift();
 
   return (
     <AnimatePresence>
@@ -88,17 +125,19 @@ export function SiteIntroSplash({ phase, onSkip }: SiteIntroSplashProps) {
               duration: 0.34,
               ease: EASE_EXIT,
             }}
-            className="relative inline-flex items-center will-change-transform"
+            className="relative inline-flex items-center gap-4 sm:gap-5 lg:gap-6 will-change-transform"
           >
             {isPlayingOrExiting ? (
               <motion.div
                 key="nx-brand-tile"
                 initial={{
+                  x: initialShift,
                   y: 8,
                   opacity: 0,
                   scale: 0.92,
                 }}
                 animate={{
+                  x: 0,
                   y: 0,
                   opacity: 1,
                   scale: 1,
@@ -107,6 +146,7 @@ export function SiteIntroSplash({ phase, onSkip }: SiteIntroSplashProps) {
                   opacity: { duration: 0.34, delay: 0, ease: EASE_EXPO },
                   y: { duration: 0.44, delay: 0, ease: EASE_EXPO },
                   scale: { duration: 0.44, delay: 0, ease: EASE_EXPO },
+                  x: { duration: 0.66, delay: 1.12, ease: EASE_GLIDE },
                 }}
                 className="relative z-20 flex h-[74px] w-[74px] sm:h-[94px] sm:w-[94px] lg:h-[104px] lg:w-[104px] shrink-0 items-center justify-center rounded-[20px] sm:rounded-[24px] lg:rounded-[27px] border border-black/15 dark:border-white/[0.11] shadow-[0_18px_42px_-14px_rgba(9,9,11,0.3),0_4px_12px_-4px_rgba(9,9,11,0.14)] dark:shadow-[0_22px_48px_-14px_rgba(0,0,0,0.85)] overflow-hidden will-change-transform"
                 style={{
@@ -247,6 +287,97 @@ export function SiteIntroSplash({ phase, onSkip }: SiteIntroSplashProps) {
             ) : (
               <div className="h-[74px] w-[74px] sm:h-[94px] sm:w-[94px] lg:h-[104px] lg:w-[104px] shrink-0 opacity-0" />
             )}
+
+            <div
+              ref={wordmarkRef}
+              className={`relative z-10 flex flex-col justify-center pr-1 text-left overflow-hidden ${
+                isPlayingOrExiting ? "" : "opacity-0"
+              }`}
+            >
+              {isPlayingOrExiting ? (
+                <motion.div
+                  key="nx-wordmark-reveal"
+                  initial={{
+                    clipPath: "inset(0% 100% 0% 0%)",
+                    x: -24,
+                    opacity: 0,
+                  }}
+                  animate={{
+                    clipPath: "inset(0% 0% 0% 0%)",
+                    x: 0,
+                    opacity: 1,
+                  }}
+                  transition={{
+                    clipPath: { duration: 0.64, delay: 1.18, ease: EASE_GLIDE },
+                    x: { duration: 0.64, delay: 1.18, ease: EASE_GLIDE },
+                    opacity: { duration: 0.18, delay: 1.18, ease: "linear" },
+                  }}
+                  className="flex flex-col will-change-transform"
+                >
+                  <div className="flex items-center gap-2 sm:gap-2.5 lg:gap-3 whitespace-nowrap">
+                    <span className="text-[28px] sm:text-[40px] lg:text-[46px] font-bold tracking-[-0.045em] leading-[0.96] text-foreground">
+                      Nexore
+                      <span className="text-[#7C3AED] dark:text-[#A855F7]">
+                        UI
+                      </span>
+                    </span>
+                    <motion.span
+                      initial={{ opacity: 0, scale: 0.86, x: -6 }}
+                      animate={{ opacity: 1, scale: 1, x: 0 }}
+                      transition={{
+                        duration: 0.36,
+                        delay: 1.48,
+                        ease: EASE_EXPO,
+                      }}
+                      className="inline-flex items-center rounded-full bg-foreground text-background px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[11px] lg:text-[12px] font-mono font-bold tracking-tight leading-none"
+                    >
+                      2.0
+                    </motion.span>
+                  </div>
+
+                  <motion.div
+                    initial={{ scaleX: 0, opacity: 0 }}
+                    animate={{ scaleX: 1, opacity: 1 }}
+                    transition={{
+                      duration: 0.5,
+                      delay: 1.38,
+                      ease: EASE_EXPO,
+                    }}
+                    className="my-2 sm:my-2.5 h-px w-full origin-left bg-border/80"
+                  />
+
+                  <div className="overflow-hidden">
+                    <motion.p
+                      initial={{ y: "115%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      transition={{
+                        duration: 0.44,
+                        delay: 1.48,
+                        ease: EASE_EXPO,
+                      }}
+                      className="text-[12px] sm:text-[14px] lg:text-[15px] font-normal tracking-[-0.01em] text-muted-foreground whitespace-nowrap leading-none"
+                    >
+                      Components &amp; Templates
+                    </motion.p>
+                  </div>
+                </motion.div>
+              ) : (
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-2 sm:gap-2.5 lg:gap-3 whitespace-nowrap">
+                    <span className="text-[28px] sm:text-[40px] lg:text-[46px] font-bold tracking-[-0.045em] leading-[0.96]">
+                      NexoreUI
+                    </span>
+                    <span className="inline-flex items-center rounded-full px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[11px] lg:text-[12px] font-mono font-bold tracking-tight leading-none">
+                      2.0
+                    </span>
+                  </div>
+                  <div className="my-2 sm:my-2.5 h-px w-full" />
+                  <p className="text-[12px] sm:text-[14px] lg:text-[15px] font-normal tracking-[-0.01em] whitespace-nowrap leading-none">
+                    Components &amp; Templates
+                  </p>
+                </div>
+              )}
+            </div>
           </motion.div>
         </motion.div>
       )}
