@@ -59,6 +59,8 @@ export const metadata: Metadata = {
   }
 };
 
+const INTRO_BOOTSTRAP_SCRIPT = `(function(){try{var p=window.location.pathname||"/";if(p.indexOf("/templates/preview")===0||p.indexOf("/nexoremake")===0)return;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var forced=window.location.search&&window.location.search.indexOf("intro=1")!==-1;if(!forced&&window.sessionStorage&&window.sessionStorage.getItem("nexore_intro_seen_v1")==="1")return;document.documentElement.dataset.nexoreIntro="pending";window.setTimeout(function(){if(document.documentElement.dataset.nexoreIntro==="pending"){delete document.documentElement.dataset.nexoreIntro;}},2500);}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: {
@@ -73,6 +75,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <script dangerouslySetInnerHTML={{ __html: INTRO_BOOTSTRAP_SCRIPT }} />
           <LayoutClient>{children}</LayoutClient>
         </ThemeProvider>
       </body>
