@@ -27,6 +27,7 @@ interface LayoutContextType {
   setMobileSidebarOpen: (open: boolean) => void;
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
+  introActive: boolean;
 }
 
 const LayoutContext = createContext<LayoutContextType>({
@@ -34,6 +35,7 @@ const LayoutContext = createContext<LayoutContextType>({
   setMobileSidebarOpen: () => {},
   searchOpen: false,
   setSearchOpen: () => {},
+  introActive: false,
 });
 
 export function useLayout() {
@@ -432,6 +434,7 @@ function LayoutClientInner({ children }: { children: React.ReactNode }) {
           setMobileSidebarOpen: () => {},
           searchOpen: false,
           setSearchOpen: () => {},
+          introActive: false,
         }}
       >
         <div className="w-full min-h-screen bg-background text-foreground overflow-x-hidden">
@@ -448,6 +451,7 @@ function LayoutClientInner({ children }: { children: React.ReactNode }) {
         setMobileSidebarOpen,
         searchOpen,
         setSearchOpen,
+        introActive: false,
       }}
     >
       <div className={`relative flex ${isMakeEditor ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"} flex-col bg-background text-foreground`}>
