@@ -1,4 +1,7 @@
 const PRO_SNIPPET_PLACEHOLDER = "";
+const orvikQuantCode = PRO_SNIPPET_PLACEHOLDER;
+const kinetaAudioCode = PRO_SNIPPET_PLACEHOLDER;
+const verronCloudCode = PRO_SNIPPET_PLACEHOLDER;
 const helionStudioCode = PRO_SNIPPET_PLACEHOLDER;
 const timberlineCabinCode = PRO_SNIPPET_PLACEHOLDER;
 const machina65Code = PRO_SNIPPET_PLACEHOLDER;
@@ -176,6 +179,18 @@ export function isCinematicVideoTemplate(id: string): boolean {
 }
 
 export const TEMPLATE_PREVIEW_IMAGES: Record<string, string> = {
+  "orvik": "/templates/previews/orvik-quant-card.webp",
+  "orvik-quant": "/templates/previews/orvik-quant-card.webp",
+  "template-orvik-quant": "/templates/previews/orvik-quant-card.webp",
+  "template-orvik-quant-pro": "/templates/previews/orvik-quant-card.webp",
+  "kineta": "/templates/previews/kineta-audio-card.webp",
+  "kineta-audio": "/templates/previews/kineta-audio-card.webp",
+  "template-kineta-audio": "/templates/previews/kineta-audio-card.webp",
+  "template-kineta-audio-pro": "/templates/previews/kineta-audio-card.webp",
+  "verron": "/templates/previews/verron-cloud-card.webp",
+  "verron-cloud": "/templates/previews/verron-cloud-card.webp",
+  "template-verron-cloud": "/templates/previews/verron-cloud-card.webp",
+  "template-verron-cloud-pro": "/templates/previews/verron-cloud-card.webp",
   "helion": "/templates/previews/helion-studio-card.webp",
   "helion-studio": "/templates/previews/helion-studio-card.webp",
   "template-helion-studio": "/templates/previews/helion-studio-card.webp",
@@ -318,6 +333,28 @@ export function getTemplatePreviewVideo(idOrSlug: string): string | undefined {
 
 export const TEMPLATES: TemplateItem[] = [
   {
+    id: "template-orvik-quant-pro",
+    slug: "orvik-quant",
+    previewImage: "/templates/previews/orvik-quant-card.webp",
+    title: "ORVIK - Institutional Execution & Colocation",
+    subtitle: "Helical twisted titanium hero, interactive multi-venue smart order router with live fill receipts, filterable global cage matrix, and FPGA connectivity tiers",
+    description: "A Swiss institutional quantitative execution landing page anchored by a full-bleed helical twisted matte-black titanium sculpture hero and sharp ledger geometry. Features a deterministic mandate benchmark strip, an interactive Multi-Venue Smart Order Router modeling LD4, NY4, FR2, and TY3 fill splits across four instruments, three execution algorithms, and a $1M-$50M notional slider with live sequence receipt logging, a region-filterable global Equinix colocation cage matrix, volume-tiered FIX API vs FPGA cage schedules, and institutional desk onboarding across Desktop, Tablet, and 375px Mobile.",
+    category: "Fintech",
+    badge: "Quant Execution",
+    badgeColor: "border-border text-foreground bg-card",
+    tags: ["Fintech", "Quant Execution", "Sculptural Titanium", "Order Router", "Colocation", "Dark & Light"],
+    cliCommand: "npx nexoreui add template-orvik-quant-pro",
+    features: [
+      "Full-bleed helical twisted matte-black titanium hero with mechanical GPU scroll parallax, pointer depth, and 42 us wire-to-wire readout",
+      "Purely typographic institutional mandate thesis paired with scroll-scrubbed Swiss bullion rule and 4-column latency benchmarks",
+      "Interactive Multi-Venue Smart Order Router modeling venue child-order splits, basis-point savings, and live sequence fill receipts across 4 instruments",
+      "Region-filterable global Equinix colocation cage matrix (LD4, FR2, ZH4, NY4, TY3, SG1) adapting cleanly from tabular ledger to stacked mobile cards",
+      "Volume-tiered institutional connectivity comparator (Colocated FIX/SBE API vs Dedicated FPGA Hardware Cage) feeding straight into desk onboarding",
+      "Strict zero-leak Framer Motion architecture supporting Swiss Obsidian dark and Archival Ledger daylight themes with reduced-motion parity",
+    ],
+    codeSnippet: orvikQuantCode,
+  },
+  {
     id: "template-helion-studio-pro",
     slug: "helion-studio",
     previewImage: "/templates/previews/helion-studio-card.webp",
@@ -338,6 +375,50 @@ export const TEMPLATES: TemplateItem[] = [
       "Zero-leak Framer Motion architecture supporting Obsidian Copper dark and Warm Alabaster daylight themes with full reduced-motion parity",
     ],
     codeSnippet: helionStudioCode,
+  },
+  {
+    id: "template-kineta-audio-pro",
+    slug: "kineta-audio",
+    previewImage: "/templates/previews/kineta-audio-card.webp",
+    title: "KINETA - Sculptural Reference Audio & Acoustic Lab",
+    subtitle: "Curved carbon-ceramic ribs hero, live SVG room frequency calibration lab with opt-in WebAudio audition, 4-part cabinet anatomy, and build allocator",
+    description: "An architectural monochrome reference loudspeaker showcase built around a full-bleed sculptural matte carbon-ceramic rib hero and sharp gallery geometry. Features a pure typographic acoustic thesis, an interactive Room Calibration Lab comparing uncalibrated concrete, timber, and glass room modes against active phase compensation with an opt-in WebAudio reference chord synthesizer, a 4-part milled cabinet anatomy inspector with shifting macro rib framing, an interactive finish and system array configurator, and a private listening room reservation flow across Desktop, Tablet, and 375px Mobile.",
+    category: "Audio",
+    badge: "Sculptural Audio",
+    badgeColor: "border-border text-foreground bg-card",
+    tags: ["Audio", "Sculptural Ribs", "Acoustic Lab", "WebAudio", "Configurator", "Dark & Light"],
+    cliCommand: "npx nexoreui add template-kineta-audio-pro",
+    features: [
+      "Full-bleed curved matte carbon-ceramic ribs hero with weighty GPU scroll parallax, pointer depth, and razor-sharp Syne display typography",
+      "Purely typographic acoustic philosophy section with scroll-scrubbed titanium divider rule and ruled industrial truths",
+      "Interactive Acoustic Room Calibration Lab morphing live 20 Hz-20 kHz frequency curves across 3 room materials, 3 listening contours, and rear-wall distance slider",
+      "Opt-in WebAudio harmonic reference chord audition filtered to active room acoustics with strict AudioContext cleanup on unmount",
+      "4-part milled cabinet anatomy inspector with shifting macro rib crop framing and tabular material tolerances",
+      "Build-to-order Edition & Room Allocation configurator feeding directly into a validated private listening room booking form",
+    ],
+    codeSnippet: kinetaAudioCode,
+  },
+  {
+    id: "template-verron-cloud-pro",
+    slug: "verron-cloud",
+    previewImage: "/templates/previews/verron-cloud-card.webp",
+    title: "VERRON - Edge Compute & Isolate Runtime",
+    subtitle: "Fluted-glass vertical platinum light hero, interactive 5-region edge latency sandbox, 3-layer isolation pipeline, and usage pricing calculator",
+    description: "A cold-precision cloud infrastructure landing page anchored by an architectural fluted-glass vertical light refraction hero and copyable CLI bar. Features a hairline-ruled runtime specification strip, interactive Edge Sandbox probing five PoPs across four live TypeScript worker handlers with animated execution waterfalls, a sticky 3-layer V8 isolate architecture walkthrough, an interactive invocations pricing slider, and a validated cluster provisioning form across Desktop, Tablet, and 375px Mobile in Obsidian Slate and Frosted Quartz themes.",
+    category: "Infrastructure",
+    badge: "Fluted Glass Hero",
+    badgeColor: "border-border text-foreground bg-card",
+    tags: ["Infrastructure", "Fluted Glass", "Developer Tools", "Edge Sandbox", "Pricing Calculator", "Dark & Light"],
+    cliCommand: "npx nexoreui add template-verron-cloud-pro",
+    features: [
+      "Full-bleed architectural fluted-glass vertical platinum light hero with GPU scroll parallax, pointer depth, and copyable deploy CLI bar",
+      "Hairline-ruled runtime specification strip with scroll-scrubbed progress rule and tabular p50 latency metrics",
+      "Interactive Edge Sandbox testing 5 PoP locations across 4 real TypeScript worker handlers with live runnable latency waterfall",
+      "3-layer V8 isolate architecture inspector with optical ribbed highlight plates and responsive mobile stage controls",
+      "Transparent usage pricing engine with interactive 1M-100M invocations slider, Monthly/Annual layoutId toggle, and animated billing totals",
+      "Validated cluster provisioning form with plan handoff, zero runtime leaks, and full reduced-motion parity",
+    ],
+    codeSnippet: verronCloudCode,
   },
   {
     id: "template-timberline-cabin-pro",

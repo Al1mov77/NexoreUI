@@ -44,6 +44,18 @@ const FIZZWICK_ASSETS_LIST = [
   ...Array.from({ length: 4 }, (_, i) => `/templates/fizzwick/fx-blueberry-${i}.webp`),
 ];
 
+const ORVIK_ASSETS_LIST = [
+  "/templates/orvik/helical-titanium-hero.webp",
+];
+
+const KINETA_ASSETS_LIST = [
+  "/templates/kineta/sculpted-ribs-hero.webp",
+];
+
+const VERRON_ASSETS_LIST = [
+  "/templates/verron/fluted-hero.webp",
+];
+
 const HELION_ASSETS_LIST = [
   "/templates/helion/horizon-hero.webp",
   "/templates/helion/case-northgate.webp",
@@ -128,6 +140,18 @@ const SOLECRAFT_ASSETS_LIST = [
 ];
 
 const TEMPLATE_MEDIA_ASSETS: Record<string, string[]> = {
+  "template-orvik-quant-pro": ORVIK_ASSETS_LIST,
+  "template-orvik-quant": ORVIK_ASSETS_LIST,
+  "orvik-quant": ORVIK_ASSETS_LIST,
+  "orvik": ORVIK_ASSETS_LIST,
+  "template-kineta-audio-pro": KINETA_ASSETS_LIST,
+  "template-kineta-audio": KINETA_ASSETS_LIST,
+  "kineta-audio": KINETA_ASSETS_LIST,
+  "kineta": KINETA_ASSETS_LIST,
+  "template-verron-cloud-pro": VERRON_ASSETS_LIST,
+  "template-verron-cloud": VERRON_ASSETS_LIST,
+  "verron-cloud": VERRON_ASSETS_LIST,
+  "verron": VERRON_ASSETS_LIST,
   "template-helion-studio-pro": HELION_ASSETS_LIST,
   "template-helion-studio": HELION_ASSETS_LIST,
   "helion-studio": HELION_ASSETS_LIST,

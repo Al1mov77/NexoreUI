@@ -12,6 +12,12 @@ interface TemplateCardMediaProps {
 }
 
 const LIVE_HOVER_TEMPLATES = new Set<string>([
+  "template-orvik-quant-pro",
+  "orvik-quant",
+  "template-kineta-audio-pro",
+  "kineta-audio",
+  "template-verron-cloud-pro",
+  "verron-cloud",
   "template-helion-studio-pro",
   "helion-studio",
   "template-machina-65-pro",

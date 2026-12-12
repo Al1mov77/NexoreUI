@@ -44,9 +44,27 @@ import { SolecraftPreview } from "./previews/SolecraftPreview";
 import { Machina65Preview } from "./previews/Machina65Preview";
 import { TimberlineCabinPreview } from "./previews/TimberlineCabinPreview";
 import { HelionStudioPreview } from "./previews/HelionStudioPreview";
+import { VerronCloudPreview } from "./previews/VerronCloudPreview";
+import { KinetaAudioPreview } from "./previews/KinetaAudioPreview";
+import { OrvikQuantPreview } from "./previews/OrvikQuantPreview";
 
 export function RenderTemplatePreview({ templateId }: { templateId: string }) {
   switch (templateId) {
+    case "template-orvik-quant-pro":
+    case "template-orvik-quant":
+    case "orvik-quant":
+    case "orvik":
+      return <OrvikQuantPreview />;
+    case "template-kineta-audio-pro":
+    case "template-kineta-audio":
+    case "kineta-audio":
+    case "kineta":
+      return <KinetaAudioPreview />;
+    case "template-verron-cloud-pro":
+    case "template-verron-cloud":
+    case "verron-cloud":
+    case "verron":
+      return <VerronCloudPreview />;
     case "template-helion-studio-pro":
     case "template-helion-studio":
     case "helion-studio":
