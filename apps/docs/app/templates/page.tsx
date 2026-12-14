@@ -1,11 +1,12 @@
 import React from "react";
 import { Metadata } from "next";
 import TemplatesPageClient from "./TemplatesPageClient";
+import { TOTAL_TEMPLATES_COUNT } from "../config/navigation";
 
 export const metadata: Metadata = {
   title: "Next.js & Tailwind Templates",
   description:
-    "40+ full-source Next.js 15 and Tailwind CSS v4 templates: landing pages, dashboards, stores, auth flows, and portfolios. Preview live, copy the code, or install via CLI.",
+    `${TOTAL_TEMPLATES_COUNT} full-source Next.js 15 and Tailwind CSS v4 templates: landing pages, dashboards, stores, auth flows, and portfolios. Preview live, copy the code, or install via CLI.`,
   keywords: [
     "nextjs templates",
     "tailwind css templates",
@@ -25,13 +26,13 @@ export const metadata: Metadata = {
     url: "https://www.nexoreui.com/templates",
     title: "Next.js & Tailwind Templates | NexoreUI",
     description:
-      "40+ full-source Next.js 15 and Tailwind CSS v4 templates: landing pages, dashboards, stores, auth flows, and portfolios.",
+      `${TOTAL_TEMPLATES_COUNT} full-source Next.js 15 and Tailwind CSS v4 templates: landing pages, dashboards, stores, auth flows, and portfolios.`,
   },
   twitter: {
     card: "summary_large_image",
     title: "Next.js & Tailwind Templates | NexoreUI",
     description:
-      "40+ full-source Next.js 15 and Tailwind CSS v4 templates. Preview live, copy the code, or install via CLI.",
+      `${TOTAL_TEMPLATES_COUNT} full-source Next.js 15 and Tailwind CSS v4 templates. Preview live, copy the code, or install via CLI.`,
   },
 };
 

@@ -212,6 +212,64 @@ export async function createOrder(data: {
   return order;
 }
 
+export async function attachOrderPaymentId(
+  orderId: string,
+  providerPaymentId: string
+): Promise<void> {
+  const cleanPaymentId = providerPaymentId.trim();
+  if (!cleanPaymentId) return;
+
+  const existing = inMemoryOrders.get(orderId);
+  if (existing) {
+    existing.providerPaymentId = cleanPaymentId;
+    inMemoryOrders.set(orderId, existing);
+  }
+
+  const db = getDb();
+  if (db) {
+    try {
+      await ensureTables();
+      await db.sql`
+        UPDATE pro_orders
+        SET provider_payment_id = ${cleanPaymentId}
+        WHERE order_id = ${orderId};
+      `;
+    } catch {
+      // Memory fallback active
+    }
+  }
+}
+
+export async function getOrderById(orderId: string): Promise<ProOrder | null> {
+  const mem = inMemoryOrders.get(orderId);
+  const db = getDb();
+  if (db) {
+    try {
+      await ensureTables();
+      const res = await db.sql`SELECT * FROM pro_orders WHERE order_id = ${orderId} LIMIT 1;`;
+      if (res.rows.length > 0) {
+        const row = res.rows[0];
+        const order: ProOrder = {
+          orderId: row.order_id,
+          customerEmail: row.customer_email,
+          amount: Number(row.amount),
+          currency: row.currency,
+          status: row.status as "pending" | "paid" | "failed",
+          provider: row.provider as "platega" | "manual" | "test",
+          providerPaymentId: row.provider_payment_id || undefined,
+          createdAt: Number(row.created_at),
+          paidAt: row.paid_at ? Number(row.paid_at) : undefined,
+        };
+        inMemoryOrders.set(orderId, order);
+        return order;
+      }
+    } catch {
+      // Memory fallback active
+    }
+  }
+  return mem || null;
+}
+
 export async function fulfillOrder(
   orderId: string,
   providerPaymentId?: string
@@ -252,52 +310,96 @@ export async function fulfillOrder(
   }
   inMemoryOrders.set(orderId, order);
 
-  let licenseKey = "";
+  let existingLicense: ProLicense | null = null;
   for (const lic of inMemoryLicenses.values()) {
     if (lic.orderId === orderId) {
-      licenseKey = lic.licenseKey;
+      existingLicense = lic;
       break;
     }
   }
 
-  if (!licenseKey) {
-    licenseKey = generateLicenseKey();
+  const existingInvites: ProTeamInvite[] = [];
+  if (db && !existingLicense) {
+    try {
+      await ensureTables();
+      const licRes = await db.sql`SELECT * FROM pro_licenses WHERE order_id = ${orderId} LIMIT 1;`;
+      if (licRes.rows.length > 0) {
+        const lRow = licRes.rows[0];
+        existingLicense = {
+          licenseKey: lRow.license_key,
+          orderId: lRow.order_id,
+          ownerEmail: lRow.owner_email,
+          status: lRow.status as "active" | "revoked",
+          tier: (lRow.tier || "lifetime") as "lifetime",
+          createdAt: Number(lRow.created_at),
+          seatsTotal: Number(lRow.seats_total),
+          seatsUsed: Number(lRow.seats_used),
+        };
+        inMemoryLicenses.set(existingLicense.licenseKey, existingLicense);
+      }
+    } catch {
+      // Memory fallback active
+    }
   }
 
-  const license: ProLicense = {
-    licenseKey,
-    orderId,
-    ownerEmail: order.customerEmail,
-    status: "active",
-    tier: "lifetime",
-    createdAt: now,
-    seatsTotal: 3,
-    seatsUsed: 1,
-  };
+  const licenseKey = existingLicense ? existingLicense.licenseKey : generateLicenseKey();
+
+  const license: ProLicense = existingLicense
+    ? { ...existingLicense, status: "active" }
+    : {
+        licenseKey,
+        orderId,
+        ownerEmail: order.customerEmail,
+        status: "active",
+        tier: "lifetime",
+        createdAt: now,
+        seatsTotal: 3,
+        seatsUsed: 1,
+      };
   inMemoryLicenses.set(licenseKey, license);
 
-  const existingInvites: ProTeamInvite[] = [];
+  const seenInviteTokens = new Set<string>();
   for (const inv of inMemoryInvites.values()) {
-    if (inv.licenseKey === licenseKey) {
+    if (inv.licenseKey === licenseKey && !seenInviteTokens.has(inv.token)) {
+      seenInviteTokens.add(inv.token);
       existingInvites.push(inv);
     }
   }
 
-  const invites: ProTeamInvite[] = existingInvites.length >= 2 
-    ? existingInvites 
+  if (db && existingInvites.length < 2) {
+    try {
+      await ensureTables();
+      const invRes = await db.sql`SELECT * FROM pro_team_invites WHERE license_key = ${licenseKey};`;
+      for (const iRow of invRes.rows) {
+        if (!seenInviteTokens.has(iRow.token)) {
+          seenInviteTokens.add(iRow.token);
+          const invItem: ProTeamInvite = {
+            token: iRow.token,
+            licenseKey: iRow.license_key,
+            createdAt: Number(iRow.created_at),
+            status: iRow.status as "available" | "redeemed" | "revoked",
+            redeemedByEmail: iRow.redeemed_by_email || undefined,
+            redeemedAt: iRow.redeemed_at ? Number(iRow.redeemed_at) : undefined,
+          };
+          existingInvites.push(invItem);
+          inMemoryInvites.set(invItem.token, invItem);
+        }
+      }
+    } catch {
+      // Memory fallback active
+    }
+  }
+
+  const invites: ProTeamInvite[] = existingInvites.length >= 2
+    ? existingInvites
     : [
-        {
+        ...existingInvites,
+        ...Array.from({ length: 2 - existingInvites.length }, () => ({
           token: generateInviteToken(),
           licenseKey,
           createdAt: now,
-          status: "available",
-        },
-        {
-          token: generateInviteToken(),
-          licenseKey,
-          createdAt: now,
-          status: "available",
-        },
+          status: "available" as const,
+        })),
       ];
 
   invites.forEach((inv) => inMemoryInvites.set(inv.token, inv));
@@ -306,8 +408,8 @@ export async function fulfillOrder(
     try {
       await ensureTables();
       await db.sql`
-        UPDATE pro_orders 
-        SET status = 'paid', paid_at = ${now}, provider_payment_id = ${providerPaymentId || null}
+        UPDATE pro_orders
+        SET status = 'paid', paid_at = ${now}, provider_payment_id = ${order.providerPaymentId || providerPaymentId || null}
         WHERE order_id = ${orderId};
       `;
 

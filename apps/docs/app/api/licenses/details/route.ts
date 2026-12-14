@@ -1,10 +1,67 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "../../../../lib/google-auth";
 import {
+  fulfillOrder,
   getLicenseDetailsByOrderId,
   getLicenseDetailsByKey,
   getLicensesByEmail,
+  getOrderById,
 } from "../../../../lib/license-store";
+
+const CONFIRMED_PAYMENT_STATUSES = new Set([
+  "confirmed",
+  "paid",
+  "success",
+  "completed",
+]);
+
+async function reconcilePendingPlategaOrder(orderId: string) {
+  const order = await getOrderById(orderId);
+  if (!order || order.provider !== "platega" || !order.providerPaymentId) {
+    return null;
+  }
+
+  const merchantId = process.env.PLATEGA_MERCHANT_ID?.trim();
+  const secret = (
+    process.env.PLATEGA_SECRET_KEY || process.env.PLATEGA_SECRET
+  )?.trim();
+  if (!merchantId || !secret) return null;
+
+  try {
+    const res = await fetch(
+      `https://app.platega.io/transaction/${encodeURIComponent(order.providerPaymentId)}`,
+      {
+        method: "GET",
+        headers: {
+          "X-MerchantId": merchantId,
+          "X-Secret": secret,
+        },
+        signal: AbortSignal.timeout(8_000),
+      },
+    );
+    if (!res.ok) return null;
+
+    const tx = (await res.json().catch(() => null)) as {
+      status?: unknown;
+      payload?: unknown;
+    } | null;
+
+    const txStatus =
+      typeof tx?.status === "string" ? tx.status.toLowerCase().trim() : "";
+    const txPayload = typeof tx?.payload === "string" ? tx.payload.trim() : "";
+
+    if (
+      CONFIRMED_PAYMENT_STATUSES.has(txStatus) &&
+      (!txPayload || txPayload === orderId)
+    ) {
+      return await fulfillOrder(orderId, order.providerPaymentId);
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
 
 export async function GET(req: NextRequest) {
   try {
@@ -14,10 +71,17 @@ export async function GET(req: NextRequest) {
     const email = searchParams.get("email");
 
     if (orderId) {
-      const details = await getLicenseDetailsByOrderId(orderId);
+      let details = await getLicenseDetailsByOrderId(orderId);
       if (!details) {
+        details = await reconcilePendingPlategaOrder(orderId);
+      }
+      if (!details) {
+        const pendingOrder = await getOrderById(orderId);
         return NextResponse.json(
-          { error: "Order not found or not yet fulfilled" },
+          {
+            error: "Order not found or not yet fulfilled",
+            pending: Boolean(pendingOrder && pendingOrder.status === "pending"),
+          },
           { status: 404 },
         );
       }

@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Check, ChevronDown, ArrowRight, X, Mail, KeyRound, Loader2, RefreshCw, ArrowLeft } from "lucide-react";
 import { useProStatus } from "../../hooks/useProStatus";
-import { TOTAL_COMPONENTS_COUNT } from "../config/navigation";
+import { TOTAL_COMPONENTS_COUNT, TOTAL_TEMPLATES_COUNT } from "../config/navigation";
 import { TurnstileWidget } from "../components/auth/TurnstileWidget";
 
 interface FAQItem {
@@ -24,7 +24,7 @@ interface ComparisonRow {
 const FAQ_ITEMS: readonly FAQItem[] = [
   {
     question: "What is included with the Lifetime Pro access?",
-    answer: "Permanent access to all 30+ production templates with full source code (Next.js 15, React 19, Tailwind CSS v4, Framer Motion), CLI template scaffolding (npx nexoreui add <template>), visual canvas code exports in Nexore Make, workspace management, 2 transferable developer invite links, and all future templates and components added to NexoreUI."
+    answer: `Permanent access to all ${TOTAL_TEMPLATES_COUNT} production templates with full source code (Next.js 15, React 19, Tailwind CSS v4, Framer Motion), CLI template scaffolding (npx nexoreui add <template>), visual canvas code exports in Nexore Make, workspace management, 2 transferable developer invite links, and all future templates and components added to NexoreUI.`
   },
   {
     question: "What team and workspace management features are included?",
@@ -57,7 +57,7 @@ const COMPARISON_DATA: readonly ComparisonRow[] = [
   { feature: "Tailwind CSS v4 and motion primitives", category: "Components", free: true, pro: true },
   { feature: "CLI single-component installer", category: "Components", free: true, pro: true },
   { feature: "Interactive node graph and forms", category: "Components", free: true, pro: true },
-  { feature: "Flagship production templates (30+)", category: "Templates", free: "Preview only", pro: "Full source code" },
+  { feature: `Flagship production templates (${TOTAL_TEMPLATES_COUNT})`, category: "Templates", free: "Preview only", pro: "Full source code" },
   { feature: "CLI full template scaffold command", category: "Templates", free: false, pro: true },
   { feature: "Nexore Make canvas code exports", category: "Visual Builder", free: "5-10 per session", pro: "Unlimited" },
   { feature: "Nexore Make canvas templates", category: "Visual Builder", free: false, pro: true },
@@ -252,7 +252,7 @@ export function PricingPageClient() {
     const emailToUse = currentUser?.email || checkoutEmail;
 
     if (!emailToUse || !emailToUse.includes("@")) {
-      setCheckoutError("Please confirm your developer Google account first.");
+      setCheckoutError("Please verify your email or sign in with Google first.");
       return;
     }
 
@@ -270,11 +270,13 @@ export function PricingPageClient() {
         }),
       });
 
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         setCheckoutError(json.error || "Unable to initiate payment.");
-      } else if (json.checkoutUrl) {
+      } else if (typeof json.checkoutUrl === "string" && json.checkoutUrl.length > 0) {
         window.location.href = json.checkoutUrl;
+      } else {
+        setCheckoutError("Payment link was not returned by gateway. Please try again.");
       }
     } catch {
       setCheckoutError("Network error. Please try again or reach out to support.");
@@ -291,9 +293,32 @@ export function PricingPageClient() {
             Pricing and commercial license
           </h1>
           <p className="max-w-2xl text-sm sm:text-base text-muted-foreground text-balance">
-            Choose between the open-source component library and the Pro lifetime license for complete source code, 30+ production templates, and team seats.
+            Choose between the open-source component library and the Pro lifetime license for complete source code, {TOTAL_TEMPLATES_COUNT} production templates, and team seats.
           </p>
         </header>
+
+        {searchParams.get("canceled") === "true" && (
+          <div className="p-4 sm:p-5 rounded-2xl border border-border bg-muted/40 text-foreground flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+                Checkout Canceled
+              </div>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Your payment was not completed and no charge was made. You can restart checkout anytime below.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setCheckoutOpen(true);
+                setCheckoutError(null);
+              }}
+              className="px-4 py-2 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90 transition-opacity shrink-0 cursor-pointer"
+            >
+              Try again
+            </button>
+          </div>
+        )}
 
         {searchParams.get("claimed") === "true" && (
           <div className="p-4 sm:p-5 rounded-2xl border border-blue-500/30 bg-blue-500/10 text-foreground flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -303,7 +328,7 @@ export function PricingPageClient() {
                 Team Seat Claimed Successfully
               </div>
               <p className="text-xs sm:text-sm text-foreground/90 font-medium">
-                Your account is verified! You now have permanent Pro access to all 30+ templates, CLI scaffolding, and source code.
+                Your account is verified! You now have permanent Pro access to all {TOTAL_TEMPLATES_COUNT} templates, CLI scaffolding, and source code.
               </p>
             </div>
             <Link
@@ -544,7 +569,7 @@ export function PricingPageClient() {
                   <span className="text-amber-500 dark:text-amber-400">Pro</span> Lifetime
                 </h2>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  Full source code access to all 30+ production templates, CLI scaffolding, unlimited visual builder exports, and 2 developer seats.
+                  Full source code access to all {TOTAL_TEMPLATES_COUNT} production templates, CLI scaffolding, unlimited visual builder exports, and 2 developer seats.
                 </p>
               </div>
 
@@ -599,7 +624,7 @@ export function PricingPageClient() {
                 <ul className="space-y-3 text-sm text-foreground">
                   <li className="flex items-start gap-2.5">
                     <Check className="w-4 h-4 text-foreground shrink-0 mt-0.5" />
-                    <span>All 30+ production templates with full source code</span>
+                    <span>All {TOTAL_TEMPLATES_COUNT} production templates with full source code</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <Check className="w-4 h-4 text-foreground shrink-0 mt-0.5" />
@@ -851,10 +876,12 @@ export function PricingPageClient() {
               <div className="p-3 rounded-md border border-border bg-muted/40 space-y-1 text-xs">
                 <div className="flex items-baseline justify-between font-mono">
                   <span className="text-muted-foreground">Total:</span>
-                  <span className="text-sm font-semibold text-foreground">$39 USD</span>
+                  <span className="text-sm font-semibold text-foreground tabular-nums">
+                    {currentUser && paymentMethod === "sbp" ? "~3,850 ₽" : "$39 USD"}
+                  </span>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  Includes all 30+ production templates, unlimited visual builder exports, and 2 developer seats.
+                  Includes all {TOTAL_TEMPLATES_COUNT} production templates, unlimited visual builder exports, and 2 developer seats.
                 </p>
               </div>
 
@@ -1061,8 +1088,8 @@ export function PricingPageClient() {
                             : "border-border bg-card text-muted-foreground hover:bg-muted/50"
                         }`}
                       >
-                        <div>Fast Transfer / SBP</div>
-                        <div className="text-[11px] font-mono opacity-80 mt-0.5">~3,850 ₽ (Instant QR)</div>
+                        <div>SBP / Bank Card</div>
+                        <div className="text-[11px] font-mono opacity-80 mt-0.5">~3,850 ₽ (SBP, Cards)</div>
                       </button>
                       <button
                         type="button"
@@ -1100,7 +1127,9 @@ export function PricingPageClient() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Total:</span>
-                      <span className="font-semibold text-foreground">$39 USD</span>
+                      <span className="font-semibold text-foreground tabular-nums">
+                        {paymentMethod === "sbp" ? "~3,850 ₽ (SBP / Card)" : "$39 USD (Crypto)"}
+                      </span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Seats:</span>
@@ -1127,7 +1156,7 @@ export function PricingPageClient() {
                       disabled={checkoutLoading}
                       className="h-9 px-4 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
                     >
-                      {checkoutLoading ? "Preparing..." : paymentMethod === "sbp" ? "Proceed with SBP Transfer (~3,850 ₽)" : "Proceed with Crypto ($39 USD)"}
+                      {checkoutLoading ? "Preparing..." : paymentMethod === "sbp" ? "Proceed with SBP / Card (~3,850 ₽)" : "Proceed with Crypto ($39 USD)"}
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>

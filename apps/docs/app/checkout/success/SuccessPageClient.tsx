@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Check, Copy, ArrowRight, ExternalLink } from "lucide-react";
+import { Check, Copy, ArrowRight, ExternalLink, Loader2, RefreshCw, Clock } from "lucide-react";
+import { TOTAL_TEMPLATES_COUNT } from "../../config/navigation";
 
 interface LicenseData {
   license: {
@@ -36,32 +37,57 @@ export function SuccessPageClient() {
 
   const [data, setData] = useState<LicenseData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isPendingOrder, setIsPendingOrder] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [copiedInvite, setCopiedInvite] = useState<number | null>(null);
   const [copiedCli, setCopiedCli] = useState(false);
   const [copiedKey, setCopiedKey] = useState(false);
   const [copiedAdd, setCopiedAdd] = useState(false);
 
+  const handleRetryCheck = useCallback(() => {
+    setLoading(true);
+    setReloadNonce((prev) => prev + 1);
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     async function loadDetails() {
       try {
-        const query = orderId ? `order_id=${orderId}` : fallbackKey ? `key=${fallbackKey}` : "";
+        const query = orderId
+          ? `order_id=${encodeURIComponent(orderId)}`
+          : fallbackKey
+            ? `key=${encodeURIComponent(fallbackKey)}`
+            : "";
         if (!query) {
           if (!cancelled) setLoading(false);
           return;
         }
 
-        let attempts = 6;
+        let attempts = 8;
         while (attempts > 0 && !cancelled) {
           const res = await fetch(`/api/licenses/details?${query}`);
           if (res.ok) {
-            const json = await res.json();
+            const json = (await res.json()) as LicenseData;
             if (!cancelled) {
               setData(json);
+              setIsPendingOrder(false);
               setLoading(false);
+              if (json.license?.licenseKey) {
+                try {
+                  localStorage.setItem("nexoreui_license_key", json.license.licenseKey);
+                  localStorage.setItem("nexoreui_is_pro", "true");
+                  window.dispatchEvent(new Event("nexoreui_pro_updated"));
+                } catch {}
+              }
             }
             return;
           }
+
+          const errBody = await res.json().catch(() => null);
+          if (errBody?.pending && !cancelled) {
+            setIsPendingOrder(true);
+          }
+
           attempts -= 1;
           if (attempts > 0 && !cancelled) {
             await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -79,12 +105,12 @@ export function SuccessPageClient() {
     return () => {
       cancelled = true;
     };
-  }, [orderId, fallbackKey]);
+  }, [orderId, fallbackKey, reloadNonce]);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "https://www.nexoreui.com";
-  const ownerEmail = data?.license?.ownerEmail || data?.order?.customerEmail || "developer@example.com";
-  const licenseKey = data?.license?.licenseKey || fallbackKey || "NX-PRO-XXXXXX-XXXXXX-XXXXXX";
-  const authSnippet = `npx nexoreui auth ${licenseKey}`;
+  const resolvedKey = data?.license?.licenseKey || fallbackKey || "";
+  const ownerEmail = data?.license?.ownerEmail || data?.order?.customerEmail || "";
+  const authSnippet = `npx nexoreui auth ${resolvedKey}`;
 
   const copyToClipboard = async (text: string, type: "cli" | "key" | "add" | number) => {
     try {
@@ -107,17 +133,89 @@ export function SuccessPageClient() {
     }
   };
 
-  const invitesList = data?.invites && data.invites.length > 0
-    ? data.invites
-    : [
-        { token: "inv_seat_1", licenseKey: "", status: "available", redeemedByEmail: undefined },
-        { token: "inv_seat_2", licenseKey: "", status: "available", redeemedByEmail: undefined },
-      ];
+  if (loading) {
+    return (
+      <div className="w-full min-h-screen bg-background text-foreground py-24 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+        <div className="mx-auto max-w-md w-full rounded-lg border border-border bg-card p-8 text-center space-y-4">
+          <Loader2 className="w-6 h-6 animate-spin text-foreground mx-auto" />
+          <div className="space-y-1">
+            <h1 className="text-lg font-semibold text-foreground">Confirming your payment</h1>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Verifying transaction status with Platega and provisioning your Pro license key and teammate invite seats.
+            </p>
+          </div>
+          {orderId && (
+            <div className="font-mono text-[11px] text-muted-foreground">
+              Order: {orderId}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (!resolvedKey) {
+    return (
+      <div className="w-full min-h-screen bg-background text-foreground py-24 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+        <div className="mx-auto max-w-md w-full rounded-lg border border-border bg-card p-8 space-y-5">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              <Clock className="w-3.5 h-3.5" />
+              <span>{isPendingOrder ? "Payment Confirmation Pending" : "Order Not Confirmed Yet"}</span>
+            </div>
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+              {isPendingOrder
+                ? "Waiting for payment confirmation"
+                : "We could not find an active license for this order"}
+            </h1>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {isPendingOrder
+                ? "If you just completed your transfer, bank or blockchain confirmation can take a few moments. Click below to re-check your payment status."
+                : "If you completed a payment and your license has not appeared yet, click below to re-check or sign in to your Workspace."}
+            </p>
+          </div>
+
+          {orderId && (
+            <div className="rounded-md border border-border bg-muted/40 px-3 py-2 font-mono text-xs text-foreground">
+              Order ID: <span className="select-all">{orderId}</span>
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            {orderId && (
+              <button
+                type="button"
+                onClick={handleRetryCheck}
+                className="flex-1 h-10 px-4 inline-flex items-center justify-center gap-2 rounded-md bg-foreground text-background text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Check payment status</span>
+              </button>
+            )}
+            <Link
+              href="/workspace"
+              className="flex-1 h-10 px-4 inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors"
+            >
+              <span>Open Workspace</span>
+            </Link>
+          </div>
+
+          <div className="pt-3 border-t border-border text-xs text-muted-foreground font-mono">
+            Need help? Contact{" "}
+            <a href="mailto:support@nexoreui.com" className="text-foreground underline underline-offset-4">
+              support@nexoreui.com
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const invitesList = data?.invites || [];
 
   return (
     <div className="w-full min-h-screen bg-background text-foreground py-16 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl space-y-8">
-        {/* Header Confirmation */}
         <header className="space-y-3">
           <div className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
             Order Confirmation · Pro Lifetime
@@ -126,11 +224,10 @@ export function SuccessPageClient() {
             Pro License Activated
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed text-balance">
-            Your Google account is now permanently upgraded. You have full source code access to all 30+ production templates, CLI scaffolding, and 2 teammate seats.
+            Your account is now permanently upgraded. You have full source code access to all {TOTAL_TEMPLATES_COUNT} production templates, CLI scaffolding, and 2 teammate seats.
           </p>
         </header>
 
-        {/* Primary Account Entitlement Card */}
         <section className="rounded-lg border border-border bg-card p-6 space-y-5">
           <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground border-b border-border/70 pb-3">
             Account Entitlement
@@ -138,8 +235,10 @@ export function SuccessPageClient() {
 
           <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
             <div>
-              <dt className="text-muted-foreground">Licensed Google Account</dt>
-              <dd className="text-sm font-semibold text-foreground mt-1 truncate">{ownerEmail}</dd>
+              <dt className="text-muted-foreground">Licensed Account</dt>
+              <dd className="text-sm font-semibold text-foreground mt-1 truncate">
+                {ownerEmail || "Verified Pro Owner"}
+              </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Access Tier</dt>
@@ -152,7 +251,6 @@ export function SuccessPageClient() {
           </dl>
         </section>
 
-        {/* Dedicated Pro License Key Card */}
         <section className="rounded-lg border border-border bg-card p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-border/70 pb-3">
             <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
@@ -162,10 +260,10 @@ export function SuccessPageClient() {
           </div>
 
           <div className="flex items-center justify-between rounded-md border border-border bg-muted/40 p-3 font-mono text-xs sm:text-sm">
-            <span className="text-foreground font-semibold select-all tracking-wider">{licenseKey}</span>
+            <span className="text-foreground font-semibold select-all tracking-wider">{resolvedKey}</span>
             <button
               type="button"
-              onClick={() => copyToClipboard(licenseKey, "key")}
+              onClick={() => copyToClipboard(resolvedKey, "key")}
               className="inline-flex items-center gap-1.5 h-7 px-3 rounded border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors cursor-pointer shrink-0 ml-2"
             >
               {copiedKey ? (
@@ -183,71 +281,71 @@ export function SuccessPageClient() {
           </div>
         </section>
 
-        {/* 2 Teammate Invites */}
-        <section className="rounded-lg border border-border bg-card p-6 space-y-4">
-          <div className="space-y-1">
-            <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-              Teammate Invites (2 Remaining)
+        {invitesList.length > 0 && (
+          <section className="rounded-lg border border-border bg-card p-6 space-y-4">
+            <div className="space-y-1">
+              <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                Teammate Invites ({invitesList.filter((inv) => inv.status === "available").length} Remaining)
+              </div>
+              <p className="text-xs text-muted-foreground leading-normal">
+                Share each link with a colleague. Once they verify with email or Google, their seat is permanently bound and cannot be claimed again.
+              </p>
             </div>
-            <p className="text-xs text-muted-foreground leading-normal">
-              Share each link with a colleague. Once they authenticate with their Google account, their seat is permanently bound and cannot be claimed again.
-            </p>
-          </div>
 
-          <div className="space-y-2.5 pt-1">
-            {invitesList.map((inv, idx) => {
-              const inviteUrl = `${origin}/invite/${inv.token}`;
-              const isRedeemed = inv.status === "redeemed";
+            <div className="space-y-2.5 pt-1">
+              {invitesList.map((inv, idx) => {
+                const inviteUrl = `${origin}/invite/${inv.token}`;
+                const isRedeemed = inv.status === "redeemed";
 
-              return (
-                <div
-                  key={idx}
-                  className="p-3 rounded-md border border-border/80 bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                >
-                  <div className="space-y-0.5 overflow-hidden">
-                    <div className="flex items-center gap-2 font-mono">
-                      <span className="font-semibold text-foreground">Seat {idx + 1}:</span>
-                      {isRedeemed ? (
-                        <span className="text-muted-foreground">
-                          Claimed by {inv.redeemedByEmail}
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">
-                          Available to invite
-                        </span>
-                      )}
+                return (
+                  <div
+                    key={inv.token}
+                    className="p-3 rounded-md border border-border/80 bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="space-y-0.5 overflow-hidden">
+                      <div className="flex items-center gap-2 font-mono">
+                        <span className="font-semibold text-foreground">Seat {idx + 1}:</span>
+                        {isRedeemed ? (
+                          <span className="text-muted-foreground">
+                            Claimed by {inv.redeemedByEmail}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">
+                            Available to invite
+                          </span>
+                        )}
+                      </div>
+                      <div className="font-mono text-[11px] text-muted-foreground truncate max-w-sm">
+                        {inviteUrl}
+                      </div>
                     </div>
-                    <div className="font-mono text-[11px] text-muted-foreground truncate max-w-sm">
-                      {inviteUrl}
-                    </div>
+
+                    {!isRedeemed && (
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(inviteUrl, idx)}
+                        className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-md border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors cursor-pointer shrink-0"
+                      >
+                        {copiedInvite === idx ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-success" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy link</span>
+                          </>
+                        )}
+                      </button>
+                    )}
                   </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
-                  {!isRedeemed && (
-                    <button
-                      type="button"
-                      onClick={() => copyToClipboard(inviteUrl, idx)}
-                      className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-md border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors cursor-pointer shrink-0"
-                    >
-                      {copiedInvite === idx ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-success" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copy link</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* CLI Integration & Template Scaffolding */}
         <section className="rounded-lg border border-border bg-card p-6 space-y-4">
           <div className="space-y-1">
             <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
@@ -309,10 +407,9 @@ export function SuccessPageClient() {
           </div>
         </section>
 
-        {/* Action CTAs */}
         <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
           <Link
-            href={`/workspace?key=${encodeURIComponent(licenseKey)}`}
+            href={`/workspace?key=${encodeURIComponent(resolvedKey)}`}
             className="w-full sm:w-auto h-10 px-5 inline-flex items-center justify-center gap-2 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity"
           >
             <span>Open Team Workspace</span>
@@ -322,7 +419,7 @@ export function SuccessPageClient() {
             href="/templates"
             className="w-full sm:w-auto h-10 px-4 inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors"
           >
-            <span>Explore 30+ Templates</span>
+            <span>Explore {TOTAL_TEMPLATES_COUNT} Templates</span>
           </Link>
           <Link
             href="/nexoremake"
@@ -333,7 +430,6 @@ export function SuccessPageClient() {
           </Link>
         </div>
 
-        {/* Support Footer */}
         <div className="pt-6 border-t border-border text-center text-xs text-muted-foreground font-mono">
           Need help with your order? Reach our team at{" "}
           <a href="mailto:support@nexoreui.com" className="text-foreground underline underline-offset-4">

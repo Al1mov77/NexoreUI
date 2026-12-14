@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Check, ArrowRight, ShieldCheck, Users, AlertCircle } from "lucide-react";
+import { TOTAL_TEMPLATES_COUNT } from "../config/navigation";
 
 export function InvitePageClient() {
   const searchParams = useSearchParams();
@@ -77,7 +78,7 @@ export function InvitePageClient() {
           </h1>
 
           <p className="text-xs sm:text-sm text-muted-foreground">
-            A fellow developer has granted you permanent, lifetime Pro access to all 30+ templates and unlimited Make studio exports.
+            A fellow developer has granted you permanent, lifetime Pro access to all {TOTAL_TEMPLATES_COUNT} templates and unlimited Make studio exports.
           </p>
         </div>
 

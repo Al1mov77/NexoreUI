@@ -3,6 +3,7 @@ import { Check, Copy, X, Download, FileCode2, Lock, ShieldCheck, Clock, Sparkles
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { CanvasSettings, NexoreMakeElement } from '../types';
+import { TOTAL_TEMPLATES_COUNT } from '../../config/navigation';
 import { isLightColor } from '../utils/colorUtils';
 import {
   generateReactCode,
@@ -527,7 +528,7 @@ export default function MakeCodeExport({
                       <strong className="font-mono text-foreground font-semibold">
                         {remainingTimeText || '24 hours'}
                       </strong>
-                      . Upgrade to Pro for unlimited exports and all 32 flagship templates.
+                      . Upgrade to Pro for unlimited exports and all {TOTAL_TEMPLATES_COUNT} flagship templates.
                     </p>
                   </div>
                   <Link

@@ -1,12 +1,13 @@
 import React from "react";
 import { Metadata } from "next";
 import LandingPage from "./components/landing/LandingPage";
+import { TOTAL_COMPONENTS_COUNT, TOTAL_TEMPLATES_COUNT } from "./config/navigation";
 
 export const metadata: Metadata = {
   title: {
     absolute: "NexoreUI - React Components & Next.js Templates",
   },
-  description: "72 open-source React components and 40+ full-source Next.js templates built on Radix UI and Tailwind CSS v4. Copy the code directly or install with npx nexoreui.",
+  description: `${TOTAL_COMPONENTS_COUNT} open-source React components and ${TOTAL_TEMPLATES_COUNT} full-source Next.js templates built on Radix UI and Tailwind CSS v4. Copy the code directly or install with npx nexoreui.`,
   keywords: [
     "react components",
     "nextjs templates",
@@ -31,12 +32,12 @@ export const metadata: Metadata = {
     url: "https://www.nexoreui.com",
     siteName: "NexoreUI",
     title: "NexoreUI - React Components & Next.js Templates",
-    description: "72 open-source React components and 40+ full-source Next.js templates built on Radix UI and Tailwind CSS v4. Copy the code or install with npx nexoreui.",
+    description: `${TOTAL_COMPONENTS_COUNT} open-source React components and ${TOTAL_TEMPLATES_COUNT} full-source Next.js templates built on Radix UI and Tailwind CSS v4. Copy the code or install with npx nexoreui.`,
   },
   twitter: {
     card: "summary_large_image",
     title: "NexoreUI - React Components & Next.js Templates",
-    description: "72 open-source React components and 40+ full-source Next.js templates built on Radix UI and Tailwind CSS v4.",
+    description: `${TOTAL_COMPONENTS_COUNT} open-source React components and ${TOTAL_TEMPLATES_COUNT} full-source Next.js templates built on Radix UI and Tailwind CSS v4.`,
   },
 };
 
@@ -49,7 +50,7 @@ export default function Home() {
         "@id": "https://www.nexoreui.com/#website",
         "url": "https://www.nexoreui.com",
         "name": "NexoreUI",
-        "description": "72 open-source React components and 40+ full-source Next.js templates built on Radix UI and Tailwind CSS v4."
+        "description": `${TOTAL_COMPONENTS_COUNT} open-source React components and ${TOTAL_TEMPLATES_COUNT} full-source Next.js templates built on Radix UI and Tailwind CSS v4.`
       },
       {
         "@type": "Organization",

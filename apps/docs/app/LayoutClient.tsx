@@ -20,7 +20,7 @@ import { WinterSnowfall } from "./components/ui-effects/WinterSnowfall";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { ThemeCustomizerProvider } from "./context/ThemeCustomizerContext";
 import { useProStatus } from "../hooks/useProStatus";
-import { sidebarGroups, TOTAL_COMPONENTS_COUNT } from "./config/navigation";
+import { sidebarGroups, TOTAL_COMPONENTS_COUNT, TOTAL_TEMPLATES_COUNT } from "./config/navigation";
 import {
   isWinterFeatureEnabled,
   isWinterRoute,
@@ -624,7 +624,7 @@ function LayoutClientInner({ children }: { children: React.ReactNode }) {
                   NexoreUI 2.0
                 </span>
                 <span className="text-foreground/90 font-medium">
-                  Now live: 30+ production templates, high-craft interactive components, and visual canvas exports.
+                  Now live: {TOTAL_TEMPLATES_COUNT} production templates, high-craft interactive components, and visual canvas exports.
                 </span>
                 <Link
                   href="/pricing"

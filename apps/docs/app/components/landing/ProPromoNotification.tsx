@@ -6,6 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { X, ArrowRight } from "lucide-react";
 import { useProStatus } from "../../../hooks/useProStatus";
 import { useLayout } from "../../LayoutClient";
+import { TOTAL_TEMPLATES_COUNT } from "../../config/navigation";
 
 const TOAST_PARTICLES = [
   { cx: "10%", cy: "25%", r: 1, min: 0.2, max: 0.8, d: 4.0, delay: 0 },
@@ -183,7 +184,7 @@ export function ProPromoNotification() {
                   Build faster with NexoreUI Pro
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  All 30+ production templates, unlimited Nexore Make canvas code exports, and 2 permanent developer seats.
+                  All {TOTAL_TEMPLATES_COUNT} production templates, unlimited Nexore Make canvas code exports, and 2 permanent developer seats.
                 </p>
               </div>
 

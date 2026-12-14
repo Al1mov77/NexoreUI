@@ -162,3 +162,5 @@ export const TOTAL_COMPONENTS_COUNT = sidebarGroups.reduce(
   (sum, g) => sum + g.items.filter((i) => !i.isOverview).length,
   0
 );
+
+export const TOTAL_TEMPLATES_COUNT = 46;

@@ -1132,7 +1132,7 @@ export default function ElementRenderer({
           ? el.items
           : [
               'Full TypeScript source code',
-              '38 production templates',
+              '46 production templates',
               'Commercial team license',
               'Direct engineering support',
             ];

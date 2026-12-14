@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck, CheckCircle2, ArrowRight } from "lucide-react";
 import { NexoreLogo } from "../../components/layout/NexoreLogo";
+import { TOTAL_TEMPLATES_COUNT } from "../../config/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +64,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
           <div className="rounded-xl border border-border/60 bg-muted/40 p-4 text-left space-y-2.5 text-xs">
             <div className="flex items-center gap-2 text-foreground font-medium">
               <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
-              <span>Full source code access for 30+ templates</span>
+              <span>Full source code access for {TOTAL_TEMPLATES_COUNT} templates</span>
             </div>
             <div className="flex items-center gap-2 text-foreground font-medium">
               <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />

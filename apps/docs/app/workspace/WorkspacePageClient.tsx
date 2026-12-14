@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ProBadge } from "../components/layout/ProBadge";
+import { TOTAL_TEMPLATES_COUNT } from "../config/navigation";
 import { Check, 
   Copy, 
   Users, 
@@ -240,7 +241,7 @@ export function WorkspacePageClient() {
 
               <div className="p-4 rounded-xl border border-border bg-card space-y-1">
                 <div className="flex items-center justify-between"><div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">License Tier</div><ProBadge /></div>
-                <div className="text-sm font-semibold text-foreground">Lifetime Commercial (All 30+ Templates)</div>
+                <div className="text-sm font-semibold text-foreground">Lifetime Commercial (All {TOTAL_TEMPLATES_COUNT} Templates)</div>
               </div>
 
               <div className="p-4 rounded-xl border border-border bg-card space-y-1">

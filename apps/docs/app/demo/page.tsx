@@ -1,11 +1,12 @@
 import React from 'react';
 import { Metadata } from 'next';
 import { DemoPageClient } from './DemoPageClient';
+import { TOTAL_COMPONENTS_COUNT, TOTAL_TEMPLATES_COUNT } from '../config/navigation';
 
 export const metadata: Metadata = {
   title: 'Product Demo',
   description:
-    '2-minute walkthrough of NexoreUI: 72 open-source React components, 40+ Next.js templates, the project configurator, and Nexore Make.',
+    `2-minute walkthrough of NexoreUI: ${TOTAL_COMPONENTS_COUNT} open-source React components, ${TOTAL_TEMPLATES_COUNT} Next.js templates, the project configurator, and Nexore Make.`,
   keywords: [
     'nexoreui demo',
     'nexoreui product tour',
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Product Demo | NexoreUI',
     description:
-      '2-minute walkthrough of NexoreUI: 72 open-source React components, 40+ Next.js templates, the project configurator, and Nexore Make.',
+      `2-minute walkthrough of NexoreUI: ${TOTAL_COMPONENTS_COUNT} open-source React components, ${TOTAL_TEMPLATES_COUNT} Next.js templates, the project configurator, and Nexore Make.`,
     url: 'https://www.nexoreui.com/demo',
     siteName: 'NexoreUI',
     type: 'video.other',
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Product Demo | NexoreUI',
     description:
-      '2-minute walkthrough of NexoreUI: 72 open-source React components, 40+ Next.js templates, and Nexore Make.',
+      `2-minute walkthrough of NexoreUI: ${TOTAL_COMPONENTS_COUNT} open-source React components, ${TOTAL_TEMPLATES_COUNT} Next.js templates, and Nexore Make.`,
   },
 };
 

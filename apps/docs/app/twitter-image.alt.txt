@@ -1,1 +1,1 @@
-NexoreUI - 72 MIT React components and 40+ full-source Next.js templates
+NexoreUI - 72 MIT React components and 46 full-source Next.js templates

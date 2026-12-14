@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { TOTAL_TEMPLATES_COUNT } from "../config/navigation";
 import { ArrowLeft, ShieldCheck, Mail, ArrowUpRight } from "lucide-react";
 
 export default function TermsOfServicePage() {
@@ -63,7 +64,7 @@ export default function TermsOfServicePage() {
                 <strong className="text-foreground">Free Community Tier:</strong> Open-source components provided free of charge under the standard MIT license.
               </li>
               <li>
-                <strong className="text-foreground">NexoreUI Pro Lifetime Access:</strong> One-time fee of $39 (standard regular price $79). Includes full source code for 30+ PRO templates, CLI generator access, unlimited code exports in Nexore Make, workspace management, two permanent developer invite links, and all future updates.
+                <strong className="text-foreground">NexoreUI Pro Lifetime Access:</strong> One-time fee of $39 (standard regular price $79). Includes full source code for {TOTAL_TEMPLATES_COUNT} Pro templates, CLI generator access, unlimited code exports in Nexore Make, workspace management, two permanent developer invite links, and all future updates.
               </li>
             </ul>
           </section>

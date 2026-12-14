@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import { PricingPageClient } from "./PricingPageClient";
+import { TOTAL_TEMPLATES_COUNT } from "../config/navigation";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "One-time $39 launch license ($79 regular) for lifetime access to 40+ Next.js templates, full source code, CLI scaffolding, unlimited Nexore Make exports, and 2 team seats.",
+  description: `One-time $39 launch license ($79 regular) for lifetime access to ${TOTAL_TEMPLATES_COUNT} Next.js templates, full source code, CLI scaffolding, unlimited Nexore Make exports, and 2 team seats.`,
   keywords: [
     "nexoreui pricing",
     "react templates lifetime",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Pricing | NexoreUI",
-    description: "One-time $39 launch license for 40+ full-source Next.js templates, CLI scaffolding, unlimited Nexore Make exports, and 2 developer team seats.",
+    description: `One-time $39 launch license for ${TOTAL_TEMPLATES_COUNT} full-source Next.js templates, CLI scaffolding, unlimited Nexore Make exports, and 2 developer team seats.`,
     url: "https://www.nexoreui.com/pricing",
     siteName: "NexoreUI",
     type: "website"
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Pricing | NexoreUI",
-    description: "One-time $39 launch license for 40+ full-source Next.js templates, CLI scaffolding, and 2 developer team seats."
+    description: `One-time $39 launch license for ${TOTAL_TEMPLATES_COUNT} full-source Next.js templates, CLI scaffolding, and 2 developer team seats.`
   }
 };
 
