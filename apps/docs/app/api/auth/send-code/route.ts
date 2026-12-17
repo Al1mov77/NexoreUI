@@ -55,6 +55,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const demoEmails = (process.env.DEMO_REVIEW_EMAIL || "")
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    const demoCode = (process.env.DEMO_REVIEW_CODE || "").trim();
+    if (/^\d{6}$/.test(demoCode) && demoEmails.includes(emailCheck.email)) {
+      await recordAuthEvent("otp_send", clientIp, emailCheck.email);
+      return NextResponse.json({
+        success: true,
+        message: "Verification code ready.",
+        email: emailCheck.email,
+      });
+    }
+
     const { code, cooldownRemaining } = await createAndSaveOtp(emailCheck.email);
     if (cooldownRemaining && cooldownRemaining > 0) {
       return NextResponse.json(

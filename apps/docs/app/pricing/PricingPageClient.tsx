@@ -44,7 +44,7 @@ const FAQ_ITEMS: readonly FAQItem[] = [
   },
   {
     question: "Will I have to pay for future updates or templates?",
-    answer: "No. Every template release and new component added to NexoreUI is unlocked for your account with no recurring monthly or annual subscription fees. The current price is $39 as an introductory offer. Regular price is $79 and will increase as more templates join the suite."
+    answer: "No. Every template release and new component added to NexoreUI is unlocked for your account with no recurring monthly or annual subscription fees. The current price is $39 (3,850 ₽) as an introductory offer. Regular price is $79 (7,800 ₽) and will increase as more templates join the suite."
   },
   {
     question: "What is the delivery method and refund policy?",
@@ -425,12 +425,15 @@ export function PricingPageClient() {
               </div>
 
               <div className="relative z-10 space-y-1 font-mono">
-                <div className="flex items-baseline gap-1.5">
+                <div className="flex items-baseline gap-2">
                   <span className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground tabular-nums">
                     $0
                   </span>
+                  <span className="text-sm text-muted-foreground tabular-nums">
+                    / 0 ₽
+                  </span>
                   <span className="text-xs text-muted-foreground">
-                    / free forever
+                    free forever
                   </span>
                 </div>
                 <span className="block text-xs text-muted-foreground">
@@ -573,8 +576,8 @@ export function PricingPageClient() {
                 </p>
               </div>
 
-              <div className="relative z-10 space-y-1 font-mono">
-                <div className="flex items-baseline gap-2.5">
+              <div className="relative z-10 space-y-1.5 font-mono">
+                <div className="flex items-baseline gap-2.5 flex-wrap">
                   <span className="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground tabular-nums">
                     $39
                   </span>
@@ -583,6 +586,17 @@ export function PricingPageClient() {
                   </span>
                   <span className="text-xs text-muted-foreground">
                     / one-time
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-2 flex-wrap tabular-nums">
+                  <span className="text-base font-bold text-foreground">
+                    3,850 ₽
+                  </span>
+                  <span className="text-xs text-muted-foreground line-through">
+                    7,800 ₽
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    (SBP / Bank Cards)
                   </span>
                 </div>
                 <span className="block text-xs text-muted-foreground font-medium">
@@ -683,7 +697,7 @@ export function PricingPageClient() {
                   <tr className="border-b border-border bg-muted/30 text-muted-foreground font-mono text-xs uppercase tracking-wider">
                     <th className="py-3 px-4 font-medium">Capability</th>
                     <th className="py-3 px-4 font-medium">Community (Free)</th>
-                    <th className="py-3 px-4 font-medium text-foreground">Pro Lifetime ($39)</th>
+                    <th className="py-3 px-4 font-medium text-foreground">Pro Lifetime ($39 / 3,850 ₽)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -877,7 +891,11 @@ export function PricingPageClient() {
                 <div className="flex items-baseline justify-between font-mono">
                   <span className="text-muted-foreground">Total:</span>
                   <span className="text-sm font-semibold text-foreground tabular-nums">
-                    {currentUser && paymentMethod === "sbp" ? "~3,850 ₽" : "$39 USD"}
+                    {currentUser
+                      ? paymentMethod === "sbp"
+                        ? "3,850 ₽"
+                        : "$39 USD"
+                      : "$39 USD / 3,850 ₽"}
                   </span>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
@@ -1089,7 +1107,7 @@ export function PricingPageClient() {
                         }`}
                       >
                         <div>SBP / Bank Card</div>
-                        <div className="text-[11px] font-mono opacity-80 mt-0.5">~3,850 ₽ (SBP, Cards)</div>
+                        <div className="text-[11px] font-mono opacity-80 mt-0.5">3,850 ₽ (SBP, Cards)</div>
                       </button>
                       <button
                         type="button"
@@ -1128,7 +1146,7 @@ export function PricingPageClient() {
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Total:</span>
                       <span className="font-semibold text-foreground tabular-nums">
-                        {paymentMethod === "sbp" ? "~3,850 ₽ (SBP / Card)" : "$39 USD (Crypto)"}
+                        {paymentMethod === "sbp" ? "3,850 ₽ (SBP / Card)" : "$39 USD (Crypto)"}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
@@ -1156,7 +1174,7 @@ export function PricingPageClient() {
                       disabled={checkoutLoading}
                       className="h-9 px-4 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
                     >
-                      {checkoutLoading ? "Preparing..." : paymentMethod === "sbp" ? "Proceed with SBP / Card (~3,850 ₽)" : "Proceed with Crypto ($39 USD)"}
+                      {checkoutLoading ? "Preparing..." : paymentMethod === "sbp" ? "Proceed with SBP / Card (3,850 ₽)" : "Proceed with Crypto ($39 USD)"}
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>

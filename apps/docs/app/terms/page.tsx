@@ -26,7 +26,7 @@ export default function TermsOfServicePage() {
               Terms of Service & Public Offer
             </h1>
             <p className="text-sm text-muted-foreground">
-              Last updated: October 2026 • Effective worldwide
+              Last updated: December 17, 2026 • Effective worldwide
             </p>
           </div>
         </div>
@@ -61,10 +61,10 @@ export default function TermsOfServicePage() {
             </p>
             <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm text-muted-foreground">
               <li>
-                <strong className="text-foreground">Free Community Tier:</strong> Open-source components provided free of charge under the standard MIT license.
+                <strong className="text-foreground">Free Community Tier ($0 / 0 ₽):</strong> Open-source components provided free of charge under the standard MIT license.
               </li>
               <li>
-                <strong className="text-foreground">NexoreUI Pro Lifetime Access:</strong> One-time fee of $39 (standard regular price $79). Includes full source code for {TOTAL_TEMPLATES_COUNT} Pro templates, CLI generator access, unlimited code exports in Nexore Make, workspace management, two permanent developer invite links, and all future updates.
+                <strong className="text-foreground">NexoreUI Pro Lifetime Access:</strong> One-time fee of <strong className="text-foreground">$39 / 3,850 ₽</strong> (standard regular price $79 / 7,800 ₽). Payment is accepted in RUB (via SBP and bank cards) or USD (via supported payment methods) through our payment processor, with the exact total displayed before confirmation. Includes full source code for {TOTAL_TEMPLATES_COUNT} Pro templates, CLI generator access, unlimited code exports in Nexore Make, workspace management, two permanent developer invite links, and all future updates.
               </li>
             </ul>
           </section>
@@ -112,10 +112,50 @@ export default function TermsOfServicePage() {
             </ul>
           </section>
 
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold text-foreground border-b border-border/70 pb-2">
+              6. Warranties and Disclaimer of Warranties
+            </h2>
+            <p className="text-muted-foreground text-xs sm:text-sm">
+              We guarantee that upon successful payment confirmation, the User receives immediate digital access to the active NexoreUI Pro license key, source code templates, CLI access, and team invite seats described on the pricing page at the time of purchase, together with engineering assistance via <span className="font-mono text-foreground font-semibold">support@nexoreui.com</span> for documented technical issues.
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm text-muted-foreground">
+              <li>
+                <strong className="text-foreground">&quot;As Is&quot; Disclaimer:</strong> Except for the express delivery commitment above, all software, templates, UI components, CLI packages, visual builder exports, and documentation are provided strictly on an <strong className="text-foreground">&quot;AS IS&quot; and &quot;AS AVAILABLE&quot;</strong> basis, without warranties of any kind, whether express, implied, or statutory — including implied warranties of merchantability, fitness for a particular purpose, uninterrupted or error-free operation, or non-infringement.
+              </li>
+              <li>
+                <strong className="text-foreground">Third-Party Compatibility:</strong> NexoreUI does not guarantee that templates or components will operate without adaptation in every custom codebase, third-party hosting environment, browser version, or future breaking release of external dependencies (such as React, Next.js, Tailwind CSS, or Radix UI).
+              </li>
+              <li>
+                <strong className="text-foreground">Limitation of Liability:</strong> To the maximum extent permitted by applicable law, NexoreUI shall not be liable for any indirect, incidental, special, consequential, or lost-profit damages resulting from the use or inability to use the Service. In all cases, NexoreUI&apos;s total aggregate liability under this Agreement shall not exceed the actual amount paid by the User for the NexoreUI Pro license.
+              </li>
+            </ul>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold text-foreground border-b border-border/70 pb-2">
+              7. Amendments and Procedure for Changing Terms
+            </h2>
+            <p className="text-muted-foreground text-xs sm:text-sm">
+              NexoreUI may revise, update, or supplement these Terms, including product descriptions, supported payment methods, and pricing for new purchases, from time to time:
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm text-muted-foreground">
+              <li>
+                <strong className="text-foreground">Publication and Notice:</strong> Any updated version of these Terms will be published on this page (<code>https://www.nexoreui.com/terms</code>) with an updated &quot;Last updated&quot; date. For material changes affecting existing account holders, we may also notify Users via the website interface or by email to the address linked to the account.
+              </li>
+              <li>
+                <strong className="text-foreground">Effective Date and Acceptance:</strong> Changes take effect immediately upon publication on the website unless a later effective date is expressly stated. Continued access to or use of NexoreUI after the effective date constitutes your binding acceptance of the revised Terms. If you do not agree with the updated Terms, you must discontinue using the Service.
+              </li>
+              <li>
+                <strong className="text-foreground">Preservation of Existing Licenses:</strong> Price adjustments or changes to future plans apply solely to new purchases and do not retroactively revoke or reduce the perpetual commercial license rights already granted to existing NexoreUI Pro lifetime license holders.
+              </li>
+            </ul>
+          </section>
+
           <section className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-xs">
             <div className="flex items-center gap-2 font-semibold text-foreground">
               <Mail className="w-4 h-4 text-muted-foreground" />
-              <h2 className="text-sm font-mono uppercase tracking-wider">6. Customer Support & Inquiries</h2>
+              <h2 className="text-sm font-mono uppercase tracking-wider">8. Customer Support &amp; Inquiries</h2>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Our engineering team is available 24/7 to assist with license activation, installation issues, and billing inquiries:

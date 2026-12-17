@@ -55,7 +55,7 @@ async function grantPro(targetEmail) {
       last_reset_at BIGINT,
       resets_count INT DEFAULT 0
     );
-    CREATE TABLE IF NOT EXISTS pro_invites (
+    CREATE TABLE IF NOT EXISTS pro_team_invites (
       token VARCHAR(100) PRIMARY KEY,
       license_key VARCHAR(100) NOT NULL,
       created_at BIGINT NOT NULL,
@@ -81,14 +81,14 @@ async function grantPro(targetEmail) {
     console.log(`\n✔ User ${email} has an active Pro license: ${licenseKey}`);
 
     const existingInvites = await pool.query(
-      "SELECT * FROM pro_invites WHERE license_key = $1;",
+      "SELECT * FROM pro_team_invites WHERE license_key = $1;",
       [licenseKey]
     );
     if (existingInvites.rows.length === 0) {
       const inv1 = generateInviteToken();
       const inv2 = generateInviteToken();
       await pool.query(
-        `INSERT INTO pro_invites (token, license_key, created_at, status) VALUES ($1, $2, $3, $4), ($5, $6, $7, $8);`,
+        `INSERT INTO pro_team_invites (token, license_key, created_at, status) VALUES ($1, $2, $3, $4), ($5, $6, $7, $8);`,
         [inv1, licenseKey, now, "available", inv2, licenseKey, now, "available"]
       );
       console.log(`+ Generated 2 developer team invite links for ${licenseKey}`);

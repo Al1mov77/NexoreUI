@@ -152,7 +152,7 @@ export function LandingHeader() {
               onClick={() => setMobileOpen(false)}
               className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium"
             >
-              Get Pro ($39)
+              Get Pro ($39 / 3,850 ₽)
             </Link>
           </div>
         </div>

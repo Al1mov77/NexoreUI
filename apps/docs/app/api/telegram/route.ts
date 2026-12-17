@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getDashboardStats, getDbDebugInfo, parseTelegramReports, saveOrUpdateSession, SessionRecord } from "../../../lib/analytics-store";
 import { buildDashboardKeyboard, buildChatReplyKeyboard, TimePeriod } from "../../../lib/telegram-keyboard";
@@ -7,6 +8,33 @@ export const revalidate = 0;
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+
+function safeSecretEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function isAuthorizedAdminRequest(req: Request): boolean {
+  const expected = (process.env.TELEGRAM_WEBHOOK_SECRET || process.env.AUTH_SECRET || "").trim();
+  if (!expected) return false;
+  const headerToken = (
+    req.headers.get("x-telegram-secret") ||
+    req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
+    ""
+  ).trim();
+  const queryToken = (new URL(req.url).searchParams.get("secret") || "").trim();
+  const provided = headerToken || queryToken;
+  if (!provided) return false;
+  return safeSecretEqual(provided, expected);
+}
+
+function isAllowedTelegramChat(chatId: unknown): boolean {
+  const allowedChatId = (TELEGRAM_CHAT_ID || "").trim();
+  if (!allowedChatId || chatId === undefined || chatId === null) return false;
+  return String(chatId).trim() === allowedChatId;
+}
 
 async function renderFormattedMessage(action: string, period: TimePeriod = "all"): Promise<string> {
   const stats = await getDashboardStats(period);
@@ -300,6 +328,10 @@ async function sendTelegramBotMessage(
 // GET /api/telegram: HTTP API & Webhook Config
 // ----------------------------------------------------
 export async function GET(req: Request) {
+  if (!isAuthorizedAdminRequest(req)) {
+    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  }
+
   const { searchParams } = new URL(req.url);
   const action = searchParams.get("action") || "menu";
   const period = (searchParams.get("period") || "all") as TimePeriod;
@@ -307,7 +339,13 @@ export async function GET(req: Request) {
 
   if (webhookUrl && TELEGRAM_BOT_TOKEN) {
     try {
-      const setRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook?url=${encodeURIComponent(webhookUrl)}`);
+      const secretToken = (process.env.TELEGRAM_WEBHOOK_SECRET || "").trim();
+      const setUrl = new URL(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook`);
+      setUrl.searchParams.set("url", webhookUrl);
+      if (secretToken) {
+        setUrl.searchParams.set("secret_token", secretToken);
+      }
+      const setRes = await fetch(setUrl.toString());
       const setData = await setRes.json();
       return NextResponse.json({ success: setData.ok, result: setData });
     } catch (e: any) {
@@ -332,12 +370,28 @@ export async function GET(req: Request) {
 // ----------------------------------------------------
 export async function POST(req: Request) {
   try {
+    const webhookSecret = (process.env.TELEGRAM_WEBHOOK_SECRET || "").trim();
+    if (webhookSecret) {
+      const incomingHeader = (req.headers.get("x-telegram-bot-api-secret-token") || "").trim();
+      if (!incomingHeader || !safeSecretEqual(incomingHeader, webhookSecret)) {
+        return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+      }
+    }
+
     let update: any = {};
     try {
       const raw = await req.text();
       update = raw ? JSON.parse(raw) : {};
     } catch {
       return NextResponse.json({ ok: false, error: "Invalid JSON format" }, { status: 400 });
+    }
+
+    const incomingChatId =
+      update.callback_query?.message?.chat?.id ??
+      update.callback_query?.from?.id ??
+      update.message?.chat?.id;
+    if (!isAllowedTelegramChat(incomingChatId)) {
+      return NextResponse.json({ ok: false, error: "Forbidden chat" }, { status: 403 });
     }
 
     // 1. Handle Inline Keyboard Button Callbacks

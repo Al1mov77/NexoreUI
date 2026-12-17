@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyOtp } from "../../../../lib/otp-store";
 import { signSession, AUTH_COOKIE_NAME } from "../../../../lib/google-auth";
@@ -40,11 +41,35 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const verification = await verifyOtp(emailCheck.email, cleanCode);
-    if (!verification.valid) {
+    const demoEmails = (process.env.DEMO_REVIEW_EMAIL || "")
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    const demoCode = (process.env.DEMO_REVIEW_CODE || "").trim();
+    const isDemoReviewAccount = Boolean(
+      /^\d{6}$/.test(demoCode) && demoEmails.includes(emailCheck.email)
+    );
+
+    let isValidCode = false;
+    let verificationError: string | undefined;
+
+    if (isDemoReviewAccount) {
+      const a = Buffer.from(cleanCode, "utf8");
+      const b = Buffer.from(demoCode, "utf8");
+      isValidCode = a.length === b.length && crypto.timingSafeEqual(a, b);
+      if (!isValidCode) {
+        verificationError = "Invalid verification code.";
+      }
+    } else {
+      const verification = await verifyOtp(emailCheck.email, cleanCode);
+      isValidCode = verification.valid;
+      verificationError = verification.error;
+    }
+
+    if (!isValidCode) {
       await recordAuthEvent("otp_verify_fail", clientIp, emailCheck.email);
       return NextResponse.json(
-        { error: verification.error || "Invalid verification code." },
+        { error: verificationError || "Invalid verification code." },
         { status: 400 }
       );
     }

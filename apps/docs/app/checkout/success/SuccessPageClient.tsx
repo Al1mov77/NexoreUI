@@ -242,7 +242,7 @@ export function SuccessPageClient() {
             </div>
             <div>
               <dt className="text-muted-foreground">Access Tier</dt>
-              <dd className="text-sm font-semibold text-foreground mt-1">Pro Lifetime ($39)</dd>
+              <dd className="text-sm font-semibold text-foreground mt-1">Pro Lifetime ($39 / 3,850 ₽)</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Commercial Rights</dt>
